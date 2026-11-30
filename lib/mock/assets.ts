@@ -1,5 +1,5 @@
 import { ACTION_ORDER, DEFAULT_MODE } from "../labels";
-import type { Asset, AutonomyRule, Country, Market, OnboardingStep, Portfolio } from "../types";
+import type { Asset, AutonomyRule, Market, OnboardingStep, Portfolio } from "../types";
 
 const ALL: Market[] = ["DA", "ID", "AFRR_CAP", "AFRR_ENERGY", "FCR", "IMBALANCE"];
 const NO_FCR: Market[] = ["DA", "ID", "AFRR_CAP", "AFRR_ENERGY", "IMBALANCE"];
@@ -226,8 +226,4 @@ export function onboardingFor(asset: Asset): OnboardingStep[] {
       note: "Control handover comes after prequalification. Trading stays off.",
     },
   ];
-}
-
-export function countryOf(assets: Asset[], id: string): Country {
-  return assets.find((a) => a.id === id)?.country ?? "DE";
 }

@@ -163,20 +163,4 @@ export function assetPeriodRows(ds: Dataset, assets: Asset[], from: string, to: 
   });
 }
 
-export function dailySeries(rows: DailyRevenue[]): { date: string; totalCents: number; byMarket: DailyRevenue["byMarketCents"] }[] {
-  const dates = [...new Set(rows.map((r) => r.date))].sort();
-  return dates.map((date) => {
-    const slice = rows.filter((r) => r.date === date);
-    const byMarket = {
-      DA: slice.reduce((s, r) => s + r.byMarketCents.DA, 0),
-      ID: slice.reduce((s, r) => s + r.byMarketCents.ID, 0),
-      AFRR_CAP: slice.reduce((s, r) => s + r.byMarketCents.AFRR_CAP, 0),
-      AFRR_ENERGY: slice.reduce((s, r) => s + r.byMarketCents.AFRR_ENERGY, 0),
-      FCR: slice.reduce((s, r) => s + r.byMarketCents.FCR, 0),
-      IMBALANCE: slice.reduce((s, r) => s + r.byMarketCents.IMBALANCE, 0),
-    };
-    return { date, totalCents: slice.reduce((s, r) => s + r.totalCents, 0), byMarket };
-  });
-}
-
 export { planState };

@@ -2,7 +2,7 @@ import { isTradingAsset } from "./mock/assets";
 import { getDataset, type Dataset } from "./mock/generate";
 import { readQuery, withParams, type ViewQuery } from "./query";
 import { assetPeriodRows, explainWindow, periodWindow, portfolioAssets, sliceDays } from "./selectors";
-import { addDays, DEMO_TODAY, FORECAST_END, formatDay } from "./time";
+import { addDays, DEMO_TODAY, FORECAST_END } from "./time";
 import type { Asset } from "./types";
 
 export function loadView(sp: Record<string, string | string[] | undefined>): { ds: Dataset; q: ViewQuery } {
@@ -49,8 +49,4 @@ export function portfolioExplain(ds: Dataset, q: ViewQuery) {
       locale: q.locale,
     }),
   };
-}
-
-export function dayLabel(date: string): string {
-  return formatDay(date);
 }

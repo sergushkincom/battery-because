@@ -760,7 +760,3 @@ export function getDataset(): Dataset {
   if (!cache) cache = generate();
   return cache;
 }
-
-export function resetDataset(): void {
-  cache = null;
-}
