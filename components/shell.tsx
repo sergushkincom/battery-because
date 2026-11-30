@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { BatteryCharging, ChartLine, FileText, LayoutDashboard, ListChecks, Menu, Moon, PanelLeftClose, PanelLeftOpen, RotateCcw, ScrollText, Sun, X, Zap } from "lucide-react";
 import { CommandMenu, type CommandItem } from "@/components/command-menu";
 import { useDemo } from "@/components/demo-store";
+import { SiteFooter } from "@/components/site-footer";
 import { DEMO_NOW } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
@@ -132,14 +133,14 @@ export function Shell({
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-[6px] focus:bg-surface focus:px-3 focus:py-1.5 focus:shadow-[var(--shadow-pop)]">
         Skip to content
       </a>
-      <div className="flex min-h-screen">
+      <div className="flex min-h-0 flex-1">
         <aside
           className={cn(
-            "dark fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-border bg-sidebar text-foreground transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] md:sticky md:top-0 md:z-30 md:h-screen",
+            "dark fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col overflow-y-auto border-r border-border bg-sidebar text-foreground transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] md:sticky md:top-0 md:z-30 md:h-full",
             collapsed ? "md:w-[60px]" : "md:w-[228px]",
             open ? "flex" : "hidden md:flex",
           )}
@@ -211,8 +212,8 @@ export function Shell({
           </div>
         </aside>
         {open && <button className="fixed inset-0 z-40 bg-black/40 md:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-border bg-surface px-4 md:px-6">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 md:px-6">
             <button className="flex size-8 shrink-0 items-center justify-center rounded-[6px] border border-border-strong text-foreground hover:bg-muted md:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
               <Menu size={16} />
             </button>
@@ -269,9 +270,10 @@ export function Shell({
               <div className="hidden md:block">{roleSelect("role")}</div>
             </div>
           </header>
-          <main id="content" className="appear flex-1 p-4 md:p-6 lg:px-8">
+          <main id="content" className="appear min-h-0 flex-1 overflow-auto p-4 md:p-6 lg:px-8">
             <div className="mx-auto w-full max-w-[1440px]">{children}</div>
           </main>
+          <SiteFooter />
         </div>
       </div>
       <span className="sr-only">{assets.length}</span>
