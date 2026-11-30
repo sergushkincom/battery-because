@@ -146,24 +146,29 @@ test("skip link is the first tab stop", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 });
 
-test("footer links the readme and the repository on every role", async ({ page }) => {
+test("footer links the readme, the repository, and the author on every role", async ({ page }) => {
   const paths = ["/?role=owner&portfolio=kestrel&period=7d&loc=en-GB", "/assets?role=stadtwerk&portfolio=elbe", "/ops?role=operator"];
   for (const path of paths) {
     await page.goto(path);
     const footer = page.getByRole("contentinfo");
     const github = footer.getByRole("link", { name: "GitHub" });
     const readme = footer.getByRole("link", { name: "README" });
+    const author = footer.getByRole("link", { name: "Built by Denys Sergushkin" });
     await expect(github).toBeVisible();
     await expect(readme).toBeVisible();
+    await expect(author).toBeVisible();
+    await expect(footer.getByText("MIT licensed · Design prototype")).toBeVisible();
     await expect(github).toHaveAttribute("href", "https://github.com/sergushkincom/battery-because");
     await expect(readme).toHaveAttribute("href", "https://github.com/sergushkincom/battery-because#readme");
-    await expect(github).toHaveAttribute("target", "_blank");
-    await expect(readme).toHaveAttribute("target", "_blank");
-    await expect(github).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(readme).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(author).toHaveAttribute("href", "https://sergushkin.com");
+    for (const link of [github, readme, author]) {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noreferrer");
+    }
     const footerBox = await footer.boundingBox();
     const mainBox = await page.locator("#content").boundingBox();
     expect(footerBox && mainBox && footerBox.y).toBeGreaterThanOrEqual((mainBox?.y ?? 0) + (mainBox?.height ?? 0) - 1);
+    expect(footerBox!.height).toBeLessThanOrEqual(32.5);
   }
 
   await page.setViewportSize({ width: 390, height: 700 });
