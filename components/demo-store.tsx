@@ -54,6 +54,10 @@ const EMPTY: Overlay = {
 
 interface DemoContextValue {
   overlay: Overlay;
+  /** Resolved in this session, so the approval motion plays once and not on reload. */
+  acted: Record<string, "approved" | "rejected">;
+  /** True after the hydrated frame has painted, so reloads do not animate. */
+  armed: boolean;
   ready: boolean;
   reset: () => void;
   approve: (item: { id: string; assetId: string; action: string }, actor: string, role: Role) => void;
@@ -78,6 +82,8 @@ function actorType(role: Role): AuditEntry["actor"]["type"] {
 
 export function DemoProvider({ children }: { children: React.ReactNode }) {
   const [overlay, setOverlay] = useState<Overlay>(EMPTY);
+  const [acted, setActed] = useState<Record<string, "approved" | "rejected">>({});
+  const [armed, setArmed] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -99,6 +105,19 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(KEY, JSON.stringify(overlay));
   }, [overlay, ready]);
 
+  useEffect(() => {
+    if (!ready) return;
+    // One frame paints the hydrated book, the next allows transitions.
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setArmed(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [ready]);
+
   const api = useMemo<DemoContextValue>(() => {
     const push = (entry: AuditEntry, patch: (current: Overlay) => Overlay) => {
       setOverlay((current) => {
@@ -109,12 +128,16 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     };
     return {
       overlay,
+      acted,
+      armed,
       ready,
       reset: () => {
         localStorage.removeItem(KEY);
         setOverlay(EMPTY);
+        setActed({});
       },
       approve: (item, actor, role) => {
+        setActed((current) => ({ ...current, [item.id]: "approved" }));
         push(
           {
             id: `aud-user-${item.id}-${Date.now()}`,
@@ -133,6 +156,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         );
       },
       reject: (item, actor, role, note) => {
+        setActed((current) => ({ ...current, [item.id]: "rejected" }));
         push(
           {
             id: `aud-user-${item.id}-${Date.now()}`,
@@ -220,7 +244,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         );
       },
     };
-  }, [overlay, ready]);
+  }, [overlay, ready, acted, armed]);
 
   return <DemoContext.Provider value={api}>{children}</DemoContext.Provider>;
 }

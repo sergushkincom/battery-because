@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ApprovalActions } from "@/components/approval-actions";
+import { ApprovalActions, ApprovalChip } from "@/components/approval-actions";
 import { useDemo } from "@/components/demo-store";
 import { StateChip } from "@/components/state-chip";
 import { Button } from "@/components/ui/button";
@@ -106,9 +106,7 @@ export function ControlDesk({
           <article key={item.id} className="card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="item-title">{item.action}</h3>
-              <StateChip tone={item.state === "pending" ? "needs" : "idle"}>
-                {item.state === "pending" ? "Needs a decision" : "Expired — system used safe default"}
-              </StateChip>
+              <ApprovalChip item={item} expiredTone="idle" />
             </div>
             <p className="mt-1">{item.reason}</p>
             <p className="num mt-1 text-[12px]">
