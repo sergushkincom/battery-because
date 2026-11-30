@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ApprovalActions } from "@/components/approval-actions";
-import { StateChip } from "@/components/state-chip";
+import { ApprovalActions, ApprovalChip } from "@/components/approval-actions";
 import { formatEUR } from "@/lib/format";
 import { loadView, linkTo } from "@/lib/page-model";
 import { planState } from "@/lib/plan";
@@ -44,7 +43,7 @@ export default async function OpsPage({
                 <h3 className="item-title">
                   {asset.name} · {item.action}
                 </h3>
-                <StateChip tone={item.state === "expired" ? "needs" : "needs"}>{item.state === "expired" ? "Expired — system used safe default" : "Needs a decision"}</StateChip>
+                <ApprovalChip item={item} />
               </div>
               <p className="mt-1">{item.reason}</p>
               <p className="num mt-1 text-[12px] text-muted-foreground">
