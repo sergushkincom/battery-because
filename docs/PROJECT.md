@@ -76,7 +76,7 @@ Dense B2B console. Not a marketing page.
 - Tokens come in three semantic layers: background (`background`, `surface`, `card`, `muted`), text (`foreground`, `muted-foreground`) and border (`border`, `border-strong`). Status colours (up, down, attention) are only for real states, never decoration.
 - Spacing is a 4px grid. Every table uses one pattern and one row height (`--row`, 36px).
 - One primary action per view; the other actions are ghost buttons.
-- Floorplan: sidebar, a 48px top bar with ⌘K search (pages, assets, reports), the page header, then the canvas.
+- Floorplan: sidebar, a 48px top bar with ⌘K search (pages, assets, reports), the page header, then the canvas. A 32px footer sits under the canvas on every screen, with links to the README and the repository. The canvas scrolls above it, so the row stays on screen and does not cover the page.
 - Icons draw a 1.1px line at every size.
 - Radius 8px on cards, 6px on controls, full round on status chips. Opaque surfaces, 1px borders and a very light card shadow. No blur, no glass, no gradient on the chrome.
 - Type scale: page title 22/28 semibold (Reports 24/32), section title 15/22 semibold, labels 12 medium muted, body 13. KPI figures 26px mono.
@@ -123,6 +123,7 @@ Done:
 - CI, MIT license (Denys Sergushkin / sergushkincom).
 - Portfolio's revenue reason now explains the selected portfolio only. Before, `portfolioExplain` passed no asset scope, so Stadtwerk Elbe and Kestrel Fund I both showed the whole book's change (for example −€194,012 over 7 days instead of −€35,610 and −€158,402).
 - Approvals: Approve collapses the buttons into "Approved by …" with a check that draws itself, and the status chip washes to Approved. Reject eases the reason open. Reduced motion snaps to the finished state.
+- A thin footer on every screen links to the README and the repository. It follows the page theme and stays under the canvas while the page scrolls.
 
 The live URL in the README (`https://battery-because.vercel.app`) is a placeholder. v1 is not deployed.
 
