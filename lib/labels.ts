@@ -4,7 +4,6 @@ import type {
   OnboardingStepId,
   OutageReason,
   PlanState,
-  Role,
 } from "./types";
 
 export const MARKET_LABEL: Record<Market, string> = {
@@ -15,8 +14,6 @@ export const MARKET_LABEL: Record<Market, string> = {
   FCR: "FCR",
   IMBALANCE: "Imbalance",
 };
-
-export const MARKETS: Market[] = ["DA", "ID", "AFRR_CAP", "AFRR_ENERGY", "FCR", "IMBALANCE"];
 
 export const PLAN_LABEL: Record<PlanState, string> = {
   on_plan: "On plan",
@@ -38,12 +35,6 @@ export const OUTAGE_LABEL: Record<OutageReason, string> = {
   dso_instruction: "DSO instruction",
   inverter_fault: "Inverter fault",
   telemetry_loss: "Telemetry gap",
-};
-
-export const ROLE_LABEL: Record<Role, string> = {
-  owner: "Asset owner",
-  stadtwerk: "Stadtwerk",
-  operator: "Operator",
 };
 
 export const STEP_LABEL: Record<OnboardingStepId, string> = {

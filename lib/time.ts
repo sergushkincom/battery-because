@@ -15,8 +15,6 @@ export const TIMEZONE: Record<Country, string> = {
   PT: "Europe/Lisbon",
 };
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function addDays(iso: string, days: number): string {
@@ -38,14 +36,6 @@ export function eachDate(from: string, to: string): string[] {
 export function weekdayIndex(iso: string): number {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-}
-
-export function weekdayName(iso: string): string {
-  return WEEKDAYS[weekdayIndex(iso)];
-}
-
-export function weekdayShort(iso: string): string {
-  return WEEKDAYS_SHORT[weekdayIndex(iso)];
 }
 
 export function formatDay(iso: string): string {
@@ -89,11 +79,6 @@ export function formatStamp(iso: string, timeZone: string): string {
     hourCycle: "h23",
     timeZone,
   }).format(new Date(iso));
-}
-
-export function zoneLabel(timeZone: string): string {
-  if (timeZone === "Europe/Lisbon") return "WET/WEST";
-  return "CET/CEST";
 }
 
 export const DELAY_FROM = "2026-11-19T13:15:00.000Z";

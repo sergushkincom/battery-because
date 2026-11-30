@@ -31,16 +31,8 @@ export function formatPct(value: number, digits = 0): string {
   return body;
 }
 
-export function formatMw(kw: number, digits = 1): string {
-  return `${formatNumber(kw / 1000, "en-GB", digits)} MW`;
-}
-
 export function formatMwh(mwh: number, digits = 0): string {
   return `${formatNumber(mwh, "en-GB", digits)} MWh`;
-}
-
-export function eurosRounded(cents: number): number {
-  return Math.round(cents / 100);
 }
 
 export function parseLocale(value: string | undefined): Locale {

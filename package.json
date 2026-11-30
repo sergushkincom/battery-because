@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "data": "tsx scripts/generate-mock.ts",
     "check:names": "node scripts/check-banned-words.mjs",
-    "capture": "playwright test tests/e2e/capture.spec.ts"
+    "capture": "CAPTURE=1 playwright test tests/e2e/capture.spec.ts tests/e2e/capture-clip.spec.ts"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",

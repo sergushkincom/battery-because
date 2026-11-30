@@ -47,6 +47,8 @@ Battery owners hand an asset to an algorithm and get a revenue figure back. A nu
 
 ## Screens
 
+The pictures are the dark theme and include the footer.
+
 **Portfolio.** Period revenue, versus plan, versus a market benchmark, and a one-line reason on each figure.
 
 **Asset day.** Ninety-day revenue calendar, then the 15-minute dispatch. Scrub a quarter-hour and the tooltip states the trade, the price and the driver.
@@ -90,13 +92,13 @@ The short recording below is the asset-day timeline, then the same "why did reve
 
 ## Design decisions
 
-Light is the default. Owners, municipal utilities and finance teams work in daylight and paste figures into decks. Dark is for operators watching the book: opening Decisions as an operator uses it, and the header toggle keeps either theme.
+Light is the default. Owners, municipal utilities and finance teams work in daylight and paste figures into decks. Dark is for operators watching the book: opening Decisions as an operator uses it, and the header toggle keeps either theme. The screenshots in this README are the dark theme.
 
-The type is IBM Plex Sans for the interface and IBM Plex Mono for money, power and time, with tabular figures. Body text is 13px. Cards use a 6px radius, controls 4px. Surfaces are opaque, with a 1px border. There is no blur and no gradient on the chrome.
+The type is IBM Plex Sans for the interface and IBM Plex Mono for money, power and time, with tabular figures. Body text is 13px. Cards use an 8px radius, controls 6px. Surfaces are opaque, with a 1px border. There is no blur and no gradient on the chrome.
 
-Navy is the action colour. Amber is attention: a decision waiting, a highlight on money. Charge is cyan and discharge is amber, and both are labelled, so the hues are not the only signal. Price up is green and price down is red, again with a plus or a minus. State of charge is a single slate line.
+Electric violet is the action colour and the revenue series. Orange is attention: a decision waiting, an outage. Charge is teal and discharge is orange, and both are labelled, so the hues are not the only signal. Price up and price down are coloured and carry a plus or a minus. State of charge is a single line.
 
-The shell is a left nav and a 48px top bar: portfolio, period, the demo clock in Europe/Berlin, and a status that says "System running" or "Needs a decision (n)". Charts are Recharts through a thin wrapper, with a "Show data" table under each one. Approvals are an inbox: Approve, Approve once, Reject with a reason. The audit list is a trace of the same events.
+The shell is a left nav and a 48px top bar: portfolio, period, the demo clock in Europe/Berlin, and a status that says "System running" or "Needs a decision (n)". A thin footer sits under the page and links to this README, the repository, and the author. Charts are Recharts through a thin wrapper, with a "Show data" table under each one. Approvals are an inbox: Approve, Approve once, Reject with a reason. The audit list is a trace of the same events.
 
 ## How the data works
 

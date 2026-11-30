@@ -119,13 +119,13 @@ Done:
 - Reports redesign (Nov 2026): Reports follow the console rules. The list is one dense table: revenue, vs plan, share of plan, vs benchmark, availability, incidents and a per-day bar strip, with partial periods marked. A report has a page header with one primary action (Export PDF), audience tabs with a sliding underline, one card of key figures, revenue per day against plan, the bridge as a table on the shared row height with bars on a zero line, and summary, assets, incidents and the manager's note in a side column. The report's explanation covers the selected portfolio only.
 - Volt palette and console rules (Nov 2026): new tokens in both themes, a dark navigation, a 48px top bar with ⌘K search, one table row height everywhere, a 3px focus ring and 1.1px icon lines.
 - Seeded book, explainer, and tests that the explanation numbers match the computed data.
-- README, screenshots, and a short GIF of the timeline and the "why revenue changed" flow.
+- README screenshots and a short GIF of the timeline and the "why revenue changed" flow. The pictures are the dark theme and include the footer.
 - CI, MIT license (Denys Sergushkin / sergushkincom).
 - Portfolio's revenue reason now explains the selected portfolio only. Before, `portfolioExplain` passed no asset scope, so Stadtwerk Elbe and Kestrel Fund I both showed the whole book's change (for example −€194,012 over 7 days instead of −€35,610 and −€158,402).
 - Approvals: Approve collapses the buttons into "Approved by …" with a check that draws itself, and the status chip washes to Approved. Reject eases the reason open. Reduced motion snaps to the finished state.
 - A thin footer on every screen links to the README, the repository, and the author. It follows the page theme and stays under the canvas while the page scrolls.
 
-The live URL in the README (`https://battery-because.vercel.app`) is a placeholder. v1 is not deployed.
+The live demo is [https://battery-because.vercel.app](https://battery-because.vercel.app).
 
 ## Known gaps / next ideas
 
