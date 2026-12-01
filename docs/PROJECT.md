@@ -123,6 +123,7 @@ Done:
 - CI, MIT license (Denys Sergushkin / sergushkincom).
 - Portfolio's revenue reason now explains the selected portfolio only. Before, `portfolioExplain` passed no asset scope, so Stadtwerk Elbe and Kestrel Fund I both showed the whole book's change (for example −€194,012 over 7 days instead of −€35,610 and −€158,402).
 - Approvals: Approve collapses the buttons into "Approved by …" with a check that draws itself, and the status chip washes to Approved. Reject eases the reason open. Reduced motion snaps to the finished state.
+- Portfolio figures on a phone (under 768px): Open decisions leads at full width, then the four figures in a compact 2×2 grid (20px figures, 12px padding, reasons clamped to two lines). The first screen shows the decision and all figures, and the chart starts right under them. From 768px up the layout is unchanged.
 - A thin footer on every screen links to the README, the repository, and the author. It follows the page theme and stays under the canvas while the page scrolls.
 
 The live demo is [https://battery-because.vercel.app](https://battery-because.vercel.app).

@@ -59,7 +59,20 @@ export default async function PortfolioPage({
         </div>
         <DataLine today={view.window.to === DEMO_TODAY} />
       </header>
-      <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-5" aria-label="Portfolio figures">
+      {/* Phone: the decision waiting on a person leads at full width, the four figures sit in a 2×2 grid under it.
+          From md up the order and columns are the same as before: decisions is the last card. */}
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-5" aria-label="Portfolio figures">
+        <KpiCard
+          id="decisions"
+          className="col-span-2 md:col-span-1 md:order-last"
+          label="Open decisions"
+          kind="static"
+          text={String(pending)}
+          locale={q.locale}
+          meta={pending ? "Needs a decision" : "System running"}
+          tone={pending ? "attention" : "flat"}
+          reason={pending ? "A cycle-budget request is waiting on a person." : "Nothing is waiting on a person in this portfolio."}
+        />
         <KpiCard
           id="revenue"
           label="Revenue"
@@ -97,16 +110,6 @@ export default async function PortfolioPage({
           locale={q.locale}
           meta={`${formatNumber(charged, q.locale, 0)} MWh charged`}
           reason={`Availability ${Math.round(metrics.availabilityPct)}% · ${metrics.cycles.toFixed(1)} cycles on average.`}
-        />
-        <KpiCard
-          id="decisions"
-          label="Open decisions"
-          kind="static"
-          text={String(pending)}
-          locale={q.locale}
-          meta={pending ? "Needs a decision" : "System running"}
-          tone={pending ? "attention" : "flat"}
-          reason={pending ? "A cycle-budget request is waiting on a person." : "Nothing is waiting on a person in this portfolio."}
         />
       </section>
       {/* Parser-blocking, so the first paint is already zero when motion is allowed. */}

@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { formatCount, type CountKind, type Locale } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const COUNT_MS = 880;
 
@@ -15,6 +16,8 @@ type Props = {
   reason: string;
   tone?: Tone;
   locale: Locale;
+  /** Layout classes from the grid, such as a column span or an order change. */
+  className?: string;
 } & ({ kind: CountKind; target: number } | { kind: "static"; text: string });
 
 function easeOut(t: number): number {
@@ -22,7 +25,7 @@ function easeOut(t: number): number {
 }
 
 export function KpiCard(props: Props) {
-  const { id, label, meta, reason, tone = "flat", locale } = props;
+  const { id, label, meta, reason, tone = "flat", locale, className } = props;
   const counting = props.kind !== "static";
   const target = props.kind === "static" ? 0 : props.target;
   const kind = props.kind;
@@ -112,9 +115,9 @@ export function KpiCard(props: Props) {
   const ticking = phase === "wait" || phase === "run";
 
   return (
-    <article ref={ref} className="card flex flex-col px-4 py-4" data-kpi={id}>
+    <article ref={ref} className={cn("card flex flex-col p-3 md:p-4", className)} data-kpi={id}>
       <h2 className="label">{label}</h2>
-      <p className="num mt-2 whitespace-nowrap text-[26px] font-medium leading-[30px] tracking-[-0.02em]">
+      <p className="num mt-1 whitespace-nowrap text-[20px] font-medium leading-6 tracking-[-0.02em] md:mt-2 md:text-[26px] md:leading-[30px]">
         <span className="inline-grid">
           <span className="invisible col-start-1 row-start-1" aria-hidden="true">
             {finalText}
@@ -133,7 +136,7 @@ export function KpiCard(props: Props) {
       </p>
       <p className={`num mt-1 text-[12px] font-medium ${metaClass}`}>{meta}</p>
       <p
-        className="kpi-reason mt-3 line-clamp-3 border-t border-border pt-3 text-[12px] leading-[18px] text-muted-foreground"
+        className="kpi-reason mt-2 line-clamp-2 border-t border-border pt-2 text-[12px] leading-[18px] text-muted-foreground md:mt-3 md:line-clamp-3 md:pt-3"
         data-state={phase}
         suppressHydrationWarning
       >
