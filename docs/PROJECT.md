@@ -125,12 +125,12 @@ Done:
 - Approvals: Approve collapses the buttons into "Approved by …" with a check that draws itself, and the status chip washes to Approved. Reject eases the reason open. Reduced motion snaps to the finished state.
 - Portfolio figures on a phone (under 768px): Open decisions leads at full width, then the four figures in a compact 2×2 grid (20px figures, 12px padding, reasons clamped to two lines). The first screen shows the decision and all figures, and the chart starts right under them. From 768px up the layout is unchanged.
 - A thin footer on every screen links to the README, the repository, and the author. It follows the page theme and stays under the canvas while the page scrolls.
+- Maintenance start and end, and the pause-until override, use a 24-hour clock in the asset's zone. Europe/Berlin for the German assets. The stored instant is the same wall time as before. A US browser shows 17:30, not 5:30 PM. An end that is not after the start is rejected and is not written to the audit log. Reset demo still clears it.
 
 The live demo is [https://battery-because.vercel.app](https://battery-because.vercel.app).
 
 ## Known gaps / next ideas
 
-- Maintenance start and end use `datetime-local`, so the clock follows the browser locale. A US browser shows 12-hour AM/PM instead of 24-hour Europe/Berlin. The values are read as wall time in the asset's zone.
 - Data grid, filters, timeline, and approval trace follow the ReUI and affectUI patterns but are built on these tokens. The free registry blocks were not imported, so the console would not pick up a second theme.
 - Questions are a fixed set of intents. An LLM can sit behind `explain()` later; it is not wired up.
 - No real market data, no multi-user auth, no email alerts.
