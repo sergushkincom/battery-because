@@ -399,9 +399,24 @@ body {
   }
 }
 
+.field[aria-expanded="true"] {
+  border-color: var(--ring);
+}
+.field.wall-invalid {
+  border-color: var(--accent);
+}
+.wall-panel {
+  scroll-margin-top: 56px;
+  scroll-margin-bottom: 40px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .appear {
     animation: fade-up 220ms var(--ease-out) both;
+  }
+
+  .wall-panel {
+    animation: fade-up 160ms var(--ease-out) both;
   }
 
   .kpi-reason[data-state="wait"],

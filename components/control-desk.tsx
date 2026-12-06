@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { formatEUR, type Locale } from "@/lib/format";
 import { MODE_LABEL } from "@/lib/labels";
 import { suggestCheaperWindow, windowImpact, type RevenueSlot } from "@/lib/maintenance";
-import { formatStamp, zonedToIso } from "@/lib/time";
+import { formatStamp, wallRangeError, zonedToIso } from "@/lib/time";
+import { WallClockField } from "@/components/wall-clock-field";
 import type { ApprovalRequest, Asset, AutonomyRule, Role } from "@/lib/types";
 
 const ACTOR: Record<Role, string> = {
@@ -38,6 +39,7 @@ export function ControlDesk({
   const canEdit = role === "owner";
   const [start, setStart] = useState("2026-11-23T09:00");
   const [end, setEnd] = useState("2026-11-23T13:00");
+  const [openClock, setOpenClock] = useState<"start" | "end" | null>(null);
   const [mw, setMw] = useState(asset.powerKw / 1000);
   const [reason, setReason] = useState("Inverter service");
   const [confirmed, setConfirmed] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export function ControlDesk({
   const [capMw, setCapMw] = useState(Math.round(asset.powerKw / 2000));
   const [reserve, setReserve] = useState(20);
 
+  const rangeError = wallRangeError(start, end);
   const impact = useMemo(() => {
     const startIso = zonedToIso(start, timeZone);
     const endIso = zonedToIso(end, timeZone);
@@ -119,16 +122,40 @@ export function ControlDesk({
 
       <section className="card p-5">
         <h2 className="section-title">Plan maintenance</h2>
-        <p className="mt-1 text-[12px] text-muted-foreground">The impact is the forecast revenue those slots would have earned. Nothing is emailed.</p>
-        <div className="mt-3 grid gap-2 md:grid-cols-2">
-          <label>
-            Start
-            <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} className="field mt-1.5 block w-full" />
-          </label>
-          <label>
-            End
-            <input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} className="field mt-1.5 block w-full" />
-          </label>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          The impact is the forecast revenue those slots would have earned. Nothing is emailed. Times are {timeZone}, on a 24-hour clock.
+        </p>
+        <div className="mt-3 grid items-start gap-2 md:grid-cols-2">
+          <div className="grid gap-1.5">
+            <span>Start</span>
+            <WallClockField
+              label="Start"
+              value={start}
+              timeZone={timeZone}
+              open={openClock === "start"}
+              onOpenChange={(next) => setOpenClock(next ? "start" : null)}
+              onChange={(next) => {
+                setStart(next);
+                setConfirmed(null);
+              }}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <span>End</span>
+            <WallClockField
+              label="End"
+              value={end}
+              timeZone={timeZone}
+              invalid={rangeError != null}
+              describedBy={rangeError ? "maintenance-range" : undefined}
+              open={openClock === "end"}
+              onOpenChange={(next) => setOpenClock(next ? "end" : null)}
+              onChange={(next) => {
+                setEnd(next);
+                setConfirmed(null);
+              }}
+            />
+          </div>
           <label>
             MW affected
             <input type="number" min={1} max={asset.powerKw / 1000} value={mw} onChange={(e) => setMw(Number(e.target.value))} className="num field mt-1.5 block w-full" />
@@ -138,11 +165,17 @@ export function ControlDesk({
             <input value={reason} onChange={(e) => setReason(e.target.value)} className="field mt-1.5 block w-full" />
           </label>
         </div>
-        <p className="mt-3">
-          Forecast net in this window: <span className="num font-medium">{formatEUR(impact.cents, locale, 0)}</span>.
-          {impact.cents < 0 ? " Taking it offline avoids a charge, so the window is cheap." : " This is revenue the book would give up."}
-        </p>
-        {impact.suggestion && (
+        {rangeError ? (
+          <p id="maintenance-range" className="mt-3 text-accent" role="alert">
+            {rangeError}
+          </p>
+        ) : (
+          <p className="mt-3" data-forecast={impact.cents}>
+            Forecast net in this window: <span className="num font-medium">{formatEUR(impact.cents, locale, 0)}</span>.
+            {impact.cents < 0 ? " Taking it offline avoids a charge, so the window is cheap." : " This is revenue the book would give up."}
+          </p>
+        )}
+        {!rangeError && impact.suggestion && (
           <p className="mt-1 text-[13px]">
             Moving to {formatStamp(impact.suggestion.start, timeZone)}–{formatStamp(impact.suggestion.end, timeZone)} saves about {formatEUR(impact.suggestion.saveCents, locale, 0)}.
           </p>
@@ -150,7 +183,10 @@ export function ControlDesk({
         <Button
           className="mt-3"
           variant="primary"
+          type="button"
+          disabled={rangeError != null}
           onClick={() => {
+            if (rangeError) return;
             demo.planMaintenance(
               {
                 assetId: asset.id,
@@ -198,10 +234,10 @@ export function ControlDesk({
             }}
           >
             <h3 className="font-medium">Pause trading</h3>
-            <label className="label grid gap-1">
-              Until
-              <input type="datetime-local" value={pauseUntil} onChange={(e) => setPauseUntil(e.target.value)} className="field font-normal text-foreground" />
-            </label>
+            <div className="grid gap-1">
+              <span className="label">Until</span>
+              <WallClockField label="Until" value={pauseUntil} timeZone={timeZone} onChange={setPauseUntil} overlay />
+            </div>
             <label className="label grid gap-1">
               Reason
               <input value={pauseReason} onChange={(e) => setPauseReason(e.target.value)} className="field font-normal text-foreground" />
