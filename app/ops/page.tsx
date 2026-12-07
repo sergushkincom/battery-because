@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ApprovalActions, ApprovalChip } from "@/components/approval-actions";
+import { MotionIcon } from "@/components/motion-icons";
 import { formatEUR } from "@/lib/format";
 import { loadView, linkTo } from "@/lib/page-model";
 import { planState } from "@/lib/plan";
@@ -60,7 +61,10 @@ export default async function OpsPage({
           const asset = ds.assets.find((candidate) => candidate.id === gap.assetId)!;
           return (
             <article key={gap.start} className="card p-5">
-              <h3 className="item-title">{asset.name}</h3>
+              <h3 className="item-title motion-host flex items-center gap-2">
+                <MotionIcon name="needs-attention" size={16} className="text-needs" />
+                {asset.name}
+              </h3>
               <p>{gap.reason === "telemetry_loss" ? "Telemetry gap — intervals are missing, not zero." : "Inverter fault — the megawatts are offline."}</p>
               <Link className="link" href={linkTo(q, `/assets/${asset.id}`, { date: gap.start.slice(0, 10) })}>
                 Open the day
@@ -75,8 +79,11 @@ export default async function OpsPage({
         {under.map((row) => (
           <article key={row.asset.id} className="card p-5">
             <h3 className="item-title">{row.asset.name}</h3>
-            <p>
-              {row.state === "below_availability" ? "Below plan – availability." : "Below plan – market."} {formatEUR(row.metrics.totalCents, q.locale, 0)} against a plan of {formatEUR(row.metrics.planCents, q.locale, 0)}.
+            <p className="motion-host flex items-start gap-2">
+              <MotionIcon name="below-plan" size={16} className="mt-0.5 text-down" />
+              <span>
+                {row.state === "below_availability" ? "Below plan – availability." : "Below plan – market."} {formatEUR(row.metrics.totalCents, q.locale, 0)} against a plan of {formatEUR(row.metrics.planCents, q.locale, 0)}.
+              </span>
             </p>
             <Link className="link" href={linkTo(q, `/assets/${row.asset.id}/why`, { from, to: from, compare: "forecast" })}>
               Why

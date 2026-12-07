@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
+import { MotionIcon } from "@/components/motion-icons";
 import { ReportActions } from "@/components/report-actions";
 import { AudienceSwitch, DailyChart, ManagerNote } from "@/components/report-client";
 import { BridgeTable, Delta } from "@/components/report-parts";
@@ -212,8 +213,12 @@ export default async function ReportPeriodPage({
                   const zone = where?.timezone ?? "Europe/Berlin";
                   return (
                     <li key={`${incident.assetId}-${incident.start}`} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="inline-flex h-5 items-center gap-1 rounded-full bg-accent-soft px-2 text-[12px] font-medium text-needs">
-                        <i className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                      <span className="motion-host inline-flex h-5 items-center gap-1 rounded-full bg-accent-soft px-2 text-[12px] font-medium text-needs">
+                        {incident.reason === "planned_maintenance" ? (
+                          <MotionIcon name="maintenance" size={13} />
+                        ) : (
+                          <i className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                        )}
                         {OUTAGE_LABEL[incident.reason]}
                       </span>
                       <span className="text-muted-foreground">

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { markForAttention, markForPlan, MotionIcon } from "@/components/motion-icons";
 import { StateChip, toneForPlan, toneForPosition } from "@/components/state-chip";
 import { formatEUR, formatNumber, type Locale } from "@/lib/format";
 import { PLAN_LABEL, POSITION_LABEL } from "@/lib/labels";
@@ -110,7 +111,7 @@ export function AssetTable({ rows, locale }: { rows: AssetRow[]; locale: Locale 
                 </td>
                 <td className="num">{row.state === "not_live" ? "—" : formatEUR(row.revenueCents, locale, 0)}</td>
                 <td>
-                  <StateChip tone={toneForPlan(row.state)}>{PLAN_LABEL[row.state]}</StateChip>
+                  <StateChip tone={toneForPlan(row.state)} mark={markForPlan(row.state)}>{PLAN_LABEL[row.state]}</StateChip>
                 </td>
                 <td>
                   {row.state === "not_live" ? (
@@ -120,7 +121,16 @@ export function AssetTable({ rows, locale }: { rows: AssetRow[]; locale: Locale 
                   )}
                 </td>
                 <td className="num">{row.state === "not_live" ? "—" : `${Math.round(row.availability)}%`}</td>
-                <td className="max-w-[220px] text-[12px] text-muted-foreground">{row.attention}</td>
+                <td className="max-w-[220px] text-[12px] text-muted-foreground">
+                  {markForAttention(row.attention) ? (
+                    <span className="motion-host inline-flex min-w-0 items-center gap-1.5">
+                      <MotionIcon name="needs-attention" size={14} className="text-needs" />
+                      <span className="min-w-0">{row.attention}</span>
+                    </span>
+                  ) : (
+                    row.attention
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

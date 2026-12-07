@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { ApprovalActions, ApprovalChip } from "@/components/approval-actions";
 import { useDemo } from "@/components/demo-store";
+import { IconReplay } from "@/components/icon-replay";
+import { MotionIcon } from "@/components/motion-icons";
 import { StateChip } from "@/components/state-chip";
 import { Button } from "@/components/ui/button";
 import { formatEUR, type Locale } from "@/lib/format";
@@ -78,20 +80,30 @@ export function ControlDesk({
                   </th>
                   <td>
                     {canEdit ? (
-                      <select
-                        aria-label={rule.action}
-                        className="field"
-                        value={mode}
-                        onChange={(event) =>
-                          demo.setRule(asset.id, rule.action, event.target.value as AutonomyRule["mode"], ACTOR[role], role)
-                        }
-                      >
-                        <option value="auto">Acts alone</option>
-                        <option value="approval">Needs approval</option>
-                        <option value="never">Never alone</option>
-                      </select>
+                      <span className="motion-host inline-flex items-center gap-2">
+                        <IconReplay status={mode} hidden={mode !== "approval"} className="text-needs">
+                          <MotionIcon name="needs-approval" size={14} />
+                        </IconReplay>
+                        <select
+                          aria-label={rule.action}
+                          className="field"
+                          value={mode}
+                          onChange={(event) =>
+                            demo.setRule(asset.id, rule.action, event.target.value as AutonomyRule["mode"], ACTOR[role], role)
+                          }
+                        >
+                          <option value="auto">Acts alone</option>
+                          <option value="approval">Needs approval</option>
+                          <option value="never">Never alone</option>
+                        </select>
+                      </span>
                     ) : (
-                      <StateChip tone={mode === "approval" ? "needs" : mode === "never" ? "rejected" : "system"}>{MODE_LABEL[mode]}</StateChip>
+                      <StateChip
+                        tone={mode === "approval" ? "needs" : mode === "never" ? "rejected" : "system"}
+                        mark={mode === "approval" ? "needs-approval" : undefined}
+                      >
+                        {MODE_LABEL[mode]}
+                      </StateChip>
                     )}
                   </td>
                 </tr>
@@ -120,8 +132,13 @@ export function ControlDesk({
         ))}
       </section>
 
-      <section className="card p-5">
-        <h2 className="section-title">Plan maintenance</h2>
+      <section className="card motion-scope p-5">
+        <h2 className="section-title motion-host flex items-center gap-2">
+          <IconReplay status={confirmed ? "confirmed" : "open"}>
+            <MotionIcon name="maintenance" size={16} />
+          </IconReplay>
+          Plan maintenance
+        </h2>
         <p className="mt-1 text-[12px] text-muted-foreground">
           The impact is the forecast revenue those slots would have earned. Nothing is emailed. Times are {timeZone}, on a 24-hour clock.
         </p>
@@ -181,7 +198,7 @@ export function ControlDesk({
           </p>
         )}
         <Button
-          className="mt-3"
+          className="maint-go mt-3"
           variant="primary"
           type="button"
           disabled={rangeError != null}

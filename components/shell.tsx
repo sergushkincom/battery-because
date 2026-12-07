@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { BatteryCharging, ChartLine, FileText, LayoutDashboard, ListChecks, Menu, Moon, PanelLeftClose, PanelLeftOpen, RotateCcw, ScrollText, Sun, X, Zap } from "lucide-react";
+import { Menu, Moon, PanelLeftClose, PanelLeftOpen, RotateCcw, Sun, X, Zap } from "lucide-react";
 import { CommandMenu, type CommandItem } from "@/components/command-menu";
+import { IconReplay } from "@/components/icon-replay";
+import { AssetsIcon, AuditIcon, DecisionsIcon, MarketsIcon, MotionIcon, PortfolioIcon, ReportsIcon } from "@/components/motion-icons";
 import { useDemo } from "@/components/demo-store";
 import { SiteFooter } from "@/components/site-footer";
 import { DEMO_NOW } from "@/lib/time";
@@ -22,13 +24,13 @@ export interface ShellPortfolio {
 }
 
 const NAV = [
-  { href: "/", label: "Portfolio", icon: LayoutDashboard },
-  { href: "/assets", label: "Assets", icon: BatteryCharging },
-  { href: "/markets", label: "Markets", icon: ChartLine },
-  { href: "/ops", label: "Decisions", icon: ListChecks },
-  { href: "/reports", label: "Reports", icon: FileText },
+  { href: "/", label: "Portfolio", icon: PortfolioIcon },
+  { href: "/assets", label: "Assets", icon: AssetsIcon },
+  { href: "/markets", label: "Markets", icon: MarketsIcon },
+  { href: "/ops", label: "Decisions", icon: DecisionsIcon },
+  { href: "/reports", label: "Reports", icon: ReportsIcon },
 ];
-const AUDIT = { href: "/log", label: "Audit log", icon: ScrollText };
+const AUDIT = { href: "/log", label: "Audit log", icon: AuditIcon };
 
 const PERIODS = [
   ["yesterday", "Yesterday"],
@@ -166,14 +168,16 @@ export function Shell({
                   onClick={() => setOpen(false)}
                   title={collapsed ? item.label : undefined}
                   className={cn(
-                    "group flex h-8 items-center gap-2.5 rounded-[6px] px-2.5 transition-colors",
+                    "motion-host group flex h-8 items-center gap-2.5 rounded-[6px] px-2.5 transition-colors",
                     collapsed && "md:justify-center md:px-0",
                     item === AUDIT && "mt-3",
                     active ? "bg-primary-soft font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                   aria-current={active ? "page" : undefined}
                 >
-                  <Icon size={16} className="shrink-0" aria-hidden="true" />
+                  <IconReplay status={active ? "current" : "idle"} when="current">
+                    <Icon size={16} className="shrink-0" />
+                  </IconReplay>
                   <span className={cn("truncate", collapsed && "md:sr-only")}>{item.label}</span>
                 </Link>
               );
@@ -247,14 +251,16 @@ export function Shell({
                 href={keep("/ops", {})}
                 title={pending > 0 ? `Needs a decision (${pending})` : "System running"}
                 className={cn(
-                  "inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-[12px] font-medium transition-colors",
+                  "motion-host inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-[12px] font-medium transition-colors",
                   pending > 0 ? "border-accent/40 bg-accent-soft text-needs hover:border-accent" : "border-border bg-surface text-muted-foreground hover:text-foreground",
                 )}
               >
-                <span className="relative flex size-2">
-                  {pending > 0 && <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-50 motion-reduce:hidden" />}
-                  <span className={cn("relative size-2 rounded-full", pending > 0 ? "bg-accent" : "bg-up")} />
-                </span>
+                {pending > 0 ? (
+                  <MotionIcon name="needs-attention" size={14} />
+                ) : (
+                  <span className="size-2 rounded-full bg-up" aria-hidden="true" />
+                )}
+                <span className="sr-only xl:hidden">{pending > 0 ? "Needs a decision" : "System running"}</span>
                 <span className="hidden xl:inline">{pending > 0 ? "Needs a decision" : "System running"}</span>
                 {pending > 0 && <span className="num">{pending}</span>}
               </Link>

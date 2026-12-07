@@ -77,12 +77,12 @@ Dense B2B console. Not a marketing page.
 - Spacing is a 4px grid. Every table uses one pattern and one row height (`--row`, 36px).
 - One primary action per view; the other actions are ghost buttons.
 - Floorplan: sidebar, a 48px top bar with ⌘K search (pages, assets, reports), the page header, then the canvas. A 32px footer sits under the canvas on every screen, with links to the README, the repository, and the author. The canvas scrolls above it, so the row stays on screen and does not cover the page.
-- Icons draw a 1.1px line at every size.
+- Icons draw a 1.1px line at every size, inside a fixed box so a motion does not shift the layout.
 - Radius 8px on cards, 6px on controls, full round on status chips. Opaque surfaces, 1px borders and a very light card shadow. No blur, no glass, no gradient on the chrome.
 - Type scale: page title 22/28 semibold (Reports 24/32), section title 15/22 semibold, labels 12 medium muted, body 13. KPI figures 26px mono.
 - Controls: one height (32px), one border, a quiet hover and a 3px ring (`--ring-width`) on keyboard focus. The period switch is a segmented control; selects use one chevron.
 - Status chips carry a coloured dot and a word. Every text and background pair holds WCAG AA in both themes.
-- Motion: 120–220ms ease-out for hover, focus, tabs and new panels. Portfolio revenue, versus plan, versus the market benchmark, and discharged energy count up once from zero when the card enters the view, then the reason line slides in. Nothing loops except the "needs a decision" pulse. Reduced motion shows the finished figures. CSS first; the `motion` library only where an element moves between places (the report audience underline), under `MotionConfig reducedMotion="user"`. On an approval, Approve collapses the buttons into an "Approved by …" row: the check draws once, and the status chip washes to its new colour. Reject opens the reason with a height and opacity transition. Reduced motion shows the finished row, the drawn check, and the new chip.
+- Motion: 120–220ms ease-out for hover, focus, tabs and new panels. Portfolio revenue, versus plan, versus the market benchmark, and discharged energy count up once from zero when the card enters the view, then the reason line slides in. Navigation and status icons play once on hover or focus, and again when that item's status changes: on plan, below plan, needs approval, maintenance, and the sidebar. The needs-attention mark nudges once when it appears and does not loop. Reduced motion leaves the icons still and shows the finished figures. CSS first; the `motion` library only where an element moves between places (the report audience underline), under `MotionConfig reducedMotion="user"`. On an approval, Approve collapses the buttons into an "Approved by …" row: the check draws once, and the status chip washes to its new colour. Reject opens the reason with a height and opacity transition. Reduced motion shows the finished row, the drawn check, and the new chip.
 - No Geist.
 - Light theme for owners. Dark theme for operators. Both are complete.
 - References, restyled onto these tokens: shadcn/ui (component primitives), ReUI (data grid, filters, timeline, trace), Twenty (density and the app shell), affectUI (named states and approve / reject).
@@ -126,6 +126,7 @@ Done:
 - Portfolio figures on a phone (under 768px): Open decisions leads at full width, then the four figures in a compact 2×2 grid (20px figures, 12px padding, reasons clamped to two lines). The first screen shows the decision and all figures, and the chart starts right under them. From 768px up the layout is unchanged.
 - A thin footer on every screen links to the README, the repository, and the author. It follows the page theme and stays under the canvas while the page scrolls.
 - Maintenance start and end, and the pause-until override, use a 24-hour clock in the asset's zone. Europe/Berlin for the German assets. The stored instant is the same wall time as before. A US browser shows 17:30, not 5:30 PM. An end that is not after the start is rejected and is not written to the audit log. Reset demo still clears it.
+- Navigation and status icons play a short motion on hover, focus, and when that status changes. The needs-attention mark nudges once when it appears. Reduced motion keeps every icon still.
 
 The live demo is [https://battery-because.vercel.app](https://battery-because.vercel.app).
 
