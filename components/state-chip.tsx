@@ -1,3 +1,4 @@
+import { MotionIcon, type MotionName } from "@/components/motion-icons";
 import { cn } from "@/lib/utils";
 
 // Each tone: a tinted fill, a matching dot and AA text. The dot carries the colour, the word carries the meaning.
@@ -18,20 +19,25 @@ const TONE = {
 export function StateChip({
   children,
   tone = "plan",
+  mark,
   className,
 }: {
   children: React.ReactNode;
   tone?: keyof typeof TONE;
+  /** A shaped mark beside the word. The word stays, so colour is not the only signal. */
+  mark?: MotionName;
   className?: string;
 }) {
   return (
     <span
       className={cn(
-        "inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-medium leading-none before:size-1.5 before:shrink-0 before:rounded-full before:content-['']",
+        "motion-host inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-medium leading-none",
+        !mark && "before:size-1.5 before:shrink-0 before:rounded-full before:content-['']",
         TONE[tone],
         className,
       )}
     >
+      {mark ? <MotionIcon name={mark} size={14} /> : null}
       {children}
     </span>
   );

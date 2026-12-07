@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BatteryCharging, CornerDownLeft, FileText, Search, type LucideIcon } from "lucide-react";
+import type { ComponentType } from "react";
+import { BatteryCharging, CornerDownLeft, FileText, Search } from "lucide-react";
+import type { GlyphProps } from "@/components/motion-icons";
 import { cn } from "@/lib/utils";
 
 export interface CommandItem {
@@ -11,7 +13,7 @@ export interface CommandItem {
   hint: string;
   href: string;
   group: "Pages" | "Assets" | "Reports";
-  icon?: LucideIcon;
+  icon?: ComponentType<GlyphProps>;
 }
 
 /** ⌘K / Ctrl+K: jump to any page, asset or report. A native <dialog> traps focus and closes on Escape. */
@@ -127,7 +129,7 @@ export function CommandMenu({ items }: { items: CommandItem[] }) {
                         aria-selected={active}
                         onPointerMove={() => setIndex(results.indexOf(item))}
                         onClick={() => go(item)}
-                        className={cn("flex h-9 cursor-pointer items-center gap-2 rounded-[6px] px-2", active && "bg-primary-soft text-foreground")}
+                        className={cn("motion-host flex h-9 cursor-pointer items-center gap-2 rounded-[6px] px-2", active && "bg-primary-soft text-foreground")}
                       >
                         <Icon size={16} className={active ? "text-primary" : "text-muted-foreground"} aria-hidden="true" />
                         <span className="truncate">{item.label}</span>

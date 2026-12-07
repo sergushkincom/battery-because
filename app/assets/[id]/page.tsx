@@ -4,6 +4,7 @@ import { AssetTabs } from "@/components/asset-tabs";
 import { notFound } from "next/navigation";
 import { RevenueHeatmap, WaterfallChart } from "@/components/charts";
 import { DayExplorer } from "@/components/day-explorer";
+import { markForPlan } from "@/components/motion-icons";
 import { StateChip, toneForPlan, toneForPosition } from "@/components/state-chip";
 import { marketPosition } from "@/lib/explain";
 import { explainWindow } from "@/lib/selectors";
@@ -90,7 +91,7 @@ export default async function AssetDayPage({
       {daily?.trading && (
         <section className="grid gap-3 md:grid-cols-4">
           <Mini label="Revenue" value={formatEUR(daily.totalCents, q.locale, 0)} />
-          <Mini label="Vs plan" value={formatSignedEUR(daily.totalCents - daily.budgetCents, q.locale, 0)} extra={<StateChip tone={toneForPlan(daily.state)}>{PLAN_LABEL[daily.state]}</StateChip>} />
+          <Mini label="Vs plan" value={formatSignedEUR(daily.totalCents - daily.budgetCents, q.locale, 0)} extra={<StateChip tone={toneForPlan(daily.state)} mark={markForPlan(daily.state)}>{PLAN_LABEL[daily.state]}</StateChip>} />
           <Mini label="Vs market" value={formatSignedEUR(daily.totalCents - daily.benchmarkCents, q.locale, 0)} extra={<StateChip tone={toneForPosition(position)}>{POSITION_LABEL[position]}</StateChip>} />
           <Mini label="Cycles" value={daily.cycles.toFixed(2)} extra={<span className="text-[12px] text-muted-foreground">{Math.round(daily.availabilityPct)}% available</span>} />
         </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { MotionIcon } from "@/components/motion-icons";
 import { formatCount, type CountKind, type Locale } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -134,7 +135,10 @@ export function KpiCard(props: Props) {
         </span>
         {ticking ? <span className="sr-only">{finalText}</span> : null}
       </p>
-      <p className={`num mt-1 text-[12px] font-medium ${metaClass}`}>{meta}</p>
+      <p className={cn("motion-host num mt-1 flex items-center gap-1.5 text-[12px] font-medium", metaClass)}>
+        {tone === "attention" ? <MotionIcon name="needs-attention" size={14} /> : null}
+        {meta}
+      </p>
       <p
         className="kpi-reason mt-2 line-clamp-2 border-t border-border pt-2 text-[12px] leading-[18px] text-muted-foreground md:mt-3 md:line-clamp-3 md:pt-3"
         data-state={phase}
