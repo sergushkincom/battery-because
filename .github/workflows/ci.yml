@@ -20,6 +20,7 @@ jobs:
       - run: npm run test
       - run: npm run data
       - run: npm run build
+      - run: npm run check:static
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:

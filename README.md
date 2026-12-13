@@ -4,7 +4,7 @@
 
 ![Portfolio overview: revenue, the reason, and each asset against plan](docs/screenshots/portfolio.png)
 
-Live demo: [https://battery-because.vercel.app](https://battery-because.vercel.app)
+Live demo: [https://battery-because.pages.dev](https://battery-because.pages.dev)
 
 Because is a console for owners and operators of grid-scale batteries in Europe. An algorithm trades the asset across day-ahead, intraday and balancing markets. The screen shows the state and the reason, not a bare number.
 
@@ -114,7 +114,7 @@ The seeded week of 13–19 Nov 2026 is cloudy and windy, with an inverter fault 
 
 ## Tech
 
-Next.js 16.4.6 · TypeScript (strict) · Tailwind CSS · shadcn-style components · Recharts · react-pdf · Vitest · Playwright · Vercel
+Next.js 16.4.6 · TypeScript (strict) · Tailwind CSS · shadcn-style components · Recharts · react-pdf · Vitest · Playwright · Cloudflare Pages
 
 No environment variables. No external market APIs.
 
@@ -133,6 +133,7 @@ npm run lint
 npm run typecheck
 npm run test
 npm run build
+npm run check:static
 npm run test:e2e
 ```
 
