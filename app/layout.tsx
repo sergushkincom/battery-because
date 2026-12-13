@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Suspense } from "react";
 import { DemoProvider } from "@/components/demo-store";
+import { SearchParamsBridge } from "@/components/search-params-bridge";
 import { Shell } from "@/components/shell";
 import { getDataset } from "@/lib/mock/generate";
 import { REPORTS } from "@/lib/reports";
@@ -43,13 +44,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{var t=localStorage.getItem("because-theme");var role=new URLSearchParams(location.search).get("role");var dark=t?t==="dark":role==="operator";if(dark)document.documentElement.classList.add("dark");}catch(e){}`,
           }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var p=new URLSearchParams(location.search);function g(k){return p.get(k)||""}var role=g("role")||"owner";var portfolio=g("portfolio")||(role==="stadtwerk"?"elbe":"kestrel");var period=g("period")||"7d";var loc=g("loc")||"en-GB";var audience=g("audience")||"investor";var extra=["date","from","to","compare","focus","q","asset"].some(function(k){return !!p.get(k)});if(role!=="owner"||portfolio!=="kestrel"||period!=="7d"||loc!=="en-GB"||audience!=="investor"||extra)document.documentElement.classList.add("query-wait");}catch(e){}`,
+          }}
+        />
       </head>
-      <body className="font-sans antialiased">
+      <body className="font-sans antialiased" suppressHydrationWarning>
+        <noscript>
+          <style>{`html.query-wait #content, html.query-wait #topbar { visibility: visible !important; }`}</style>
+        </noscript>
         <DemoProvider>
-          <Suspense fallback={<div className="p-6 text-muted-foreground">Loading the book…</div>}>
-            <Shell portfolios={ds.portfolios.map((p) => ({ id: p.id, name: p.name }))} assets={assets} pendingSeed={pending} reports={REPORTS.map((r) => ({ id: r.id, label: r.label, range: `${formatDayShort(r.from)} – ${formatDayShort(r.to)}` }))}>
-              {children}
-            </Shell>
+          <Shell portfolios={ds.portfolios.map((p) => ({ id: p.id, name: p.name }))} assets={assets} pendingSeed={pending} reports={REPORTS.map((r) => ({ id: r.id, label: r.label, range: `${formatDayShort(r.from)} – ${formatDayShort(r.to)}` }))}>
+            {children}
+          </Shell>
+          <Suspense fallback={null}>
+            <SearchParamsBridge />
           </Suspense>
         </DemoProvider>
       </body>

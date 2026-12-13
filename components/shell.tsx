@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Menu, Moon, PanelLeftClose, PanelLeftOpen, RotateCcw, Sun, X, Zap } from "lucide-react";
 import { CommandMenu, type CommandItem } from "@/components/command-menu";
@@ -9,6 +9,7 @@ import { IconReplay } from "@/components/icon-replay";
 import { AssetsIcon, AuditIcon, DecisionsIcon, MarketsIcon, MotionIcon, PortfolioIcon, ReportsIcon } from "@/components/motion-icons";
 import { useDemo } from "@/components/demo-store";
 import { SiteFooter } from "@/components/site-footer";
+import { useLiveSearch } from "@/lib/live-query";
 import { DEMO_NOW } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
@@ -53,15 +54,15 @@ export function Shell({
   reports: { id: string; label: string; range: string }[];
 }) {
   const path = usePathname();
-  const sp = useSearchParams();
+  const { q: live, raw } = useLiveSearch();
   const { overlay, reset } = useDemo();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [now, setNow] = useState(DEMO_NOW);
-  const role = sp.get("role") || "owner";
-  const portfolio = sp.get("portfolio") || (role === "stadtwerk" ? "elbe" : "kestrel");
-  const period = sp.get("period") || "7d";
-  const loc = sp.get("loc") || "en-GB";
+  const role = live.role;
+  const portfolio = live.portfolio;
+  const period = live.period;
+  const loc = live.locale;
 
   useEffect(() => {
     const origin = Date.now();
@@ -83,7 +84,7 @@ export function Shell({
   }).format(new Date(now));
 
   function href(nextPath: string, patch: Record<string, string | null>) {
-    const params = new URLSearchParams(sp.toString());
+    const params = new URLSearchParams(raw);
     for (const [key, value] of Object.entries(patch)) {
       if (value == null) params.delete(key);
       else params.set(key, value);
@@ -107,7 +108,7 @@ export function Shell({
     const assetId = path.startsWith("/assets/") ? path.split("/")[2] : null;
     const owner = assetId ? assets.find((item) => item.id === assetId)?.portfolioId : null;
     const dest = owner && owner !== next ? "/assets" : path;
-    return href(dest, { portfolio: next, date: owner && owner !== next ? null : sp.get("date") });
+    return href(dest, { portfolio: next, date: owner && owner !== next ? null : (live.date ?? null) });
   }
 
   function roleHref(next: string) {
@@ -217,7 +218,7 @@ export function Shell({
         </aside>
         {open && <button className="fixed inset-0 z-40 bg-black/40 md:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 md:px-6">
+          <header id="topbar" className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 md:px-6">
             <button className="flex size-8 shrink-0 items-center justify-center rounded-[6px] border border-border-strong text-foreground hover:bg-muted md:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
               <Menu size={16} />
             </button>

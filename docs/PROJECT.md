@@ -127,6 +127,7 @@ Done:
 - A thin footer on every screen links to the README, the repository, and the author. It follows the page theme and stays under the canvas while the page scrolls.
 - Maintenance start and end, and the pause-until override, use a 24-hour clock in the asset's zone. Europe/Berlin for the German assets. The stored instant is the same wall time as before. A US browser shows 17:30, not 5:30 PM. An end that is not after the start is rejected and is not written to the audit log. Reset demo still clears it.
 - Navigation and status icons play a short motion on hover, focus, and when that status changes. The needs-attention mark nudges once when it appears. Reduced motion keeps every icon still.
+- The console is prerendered. Role, portfolio, period, locale, date, audience and the other shareable fields are applied in the browser, so a visit reads a static file.
 
 The live demo is [https://battery-because.vercel.app](https://battery-because.vercel.app).
 

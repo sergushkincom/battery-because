@@ -7,6 +7,9 @@ test-results
 blob-report
 *.log
 lib/mock/data
+public/book-slim.json
+public/days
+public/markets
 tsconfig.tsbuildinfo
 .DS_Store
 *.tsbuildinfo
