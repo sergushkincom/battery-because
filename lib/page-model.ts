@@ -1,13 +1,9 @@
 import { isTradingAsset } from "./mock/assets";
-import { getDataset, type Dataset } from "./mock/generate";
-import { readQuery, withParams, type ViewQuery } from "./query";
+import type { Dataset } from "./mock/generate";
+import { withParams, type ViewQuery } from "./query";
 import { assetPeriodRows, explainWindow, periodWindow, portfolioAssets, sliceDays } from "./selectors";
 import { addDays, DEMO_TODAY, FORECAST_END } from "./time";
 import type { Asset } from "./types";
-
-export function loadView(sp: Record<string, string | string[] | undefined>): { ds: Dataset; q: ViewQuery } {
-  return { ds: getDataset(), q: readQuery(sp) };
-}
 
 export function baseParams(q: ViewQuery): Record<string, string | undefined> {
   return { role: q.role, portfolio: q.portfolio, period: q.period, loc: q.locale };

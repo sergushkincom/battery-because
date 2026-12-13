@@ -6,8 +6,11 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
+    "predev": "tsx scripts/write-book.ts",
     "build": "next build",
+    "prebuild": "tsx scripts/write-book.ts",
     "start": "next start",
+    "prestart": "tsx scripts/write-book.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

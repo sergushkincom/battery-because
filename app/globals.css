@@ -973,3 +973,9 @@ body {
   78% { transform: rotate(-3deg); }
   100% { transform: rotate(0deg); }
 }
+
+/* Parameterised URLs reuse the baked page. Hide it until the browser applies the query. */
+html.query-wait #content,
+html.query-wait #topbar {
+  visibility: hidden;
+}

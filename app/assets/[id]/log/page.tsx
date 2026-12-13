@@ -1,28 +1,16 @@
 import { notFound } from "next/navigation";
-import { LogMerge } from "@/components/log-merge";
-import { AssetTabs } from "@/components/asset-tabs";
-import { findAsset, linkTo, loadView } from "@/lib/page-model";
+import { Live } from "@/components/live";
+import { AssetLogScreen } from "@/components/screens/asset-log-screen";
+import { BAKED_QUERY } from "@/lib/baked";
+import { getDataset } from "@/lib/mock/generate";
+import { findAsset } from "@/lib/page-model";
 
-export default async function AssetLogPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function AssetLogPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { ds, q } = loadView(await searchParams);
-  const asset = findAsset(ds, id);
-  if (!asset) notFound();
+  if (!findAsset(getDataset(), id)) notFound();
   return (
-    <LogMerge
-      seed={ds.audit.filter((row) => row.assetId === asset.id)}
-      assets={[{ id: asset.id, name: asset.name, timezone: asset.timezone }]}
-      locale={q.locale}
-      title={`${asset.name} audit log`}
-      intro="What the system did, what a person changed, and why."
-      assetId={asset.id}
-      nav={<AssetTabs assetId={asset.id} active="log" href={(path) => linkTo(q, path)} />}
-    />
+    <Live screen="asset-log">
+      <AssetLogScreen id={id} ds={getDataset()} q={BAKED_QUERY} />
+    </Live>
   );
 }
