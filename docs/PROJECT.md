@@ -89,7 +89,7 @@ Dense B2B console. Not a marketing page.
 
 ## Stack, scripts, checks
 
-Next.js 16.4.6 (patched), TypeScript strict, Tailwind CSS, Recharts, Motion, react-pdf. Vitest for the book and the explainer. Playwright for smoke (screens, CSV, PDF, skip link). Deploy target is Vercel, with no env vars.
+Next.js 16.4.6 (patched), TypeScript strict, Tailwind CSS, Recharts, Motion, react-pdf. Vitest for the book and the explainer. Playwright for smoke (screens, CSV, PDF, skip link). Cloudflare Pages at https://battery-because.pages.dev, static only, build command `npm run build`, output directory `out`. No env vars. The old https://battery-because.vercel.app deployment stays for now. No server code.
 
 ```bash
 npm i
@@ -99,6 +99,7 @@ npm run lint
 npm run typecheck
 npm run test
 npm run build
+npm run check:static
 npm run test:e2e
 npm run check:names
 ```
@@ -128,14 +129,16 @@ Done:
 - Maintenance start and end, and the pause-until override, use a 24-hour clock in the asset's zone. Europe/Berlin for the German assets. The stored instant is the same wall time as before. A US browser shows 17:30, not 5:30 PM. An end that is not after the start is rejected and is not written to the audit log. Reset demo still clears it.
 - Navigation and status icons play a short motion on hover, focus, and when that status changes. The needs-attention mark nudges once when it appears. Reduced motion keeps every icon still.
 - The console is prerendered. Role, portfolio, period, locale, date, audience and the other shareable fields are applied in the browser, so a visit reads a static file.
+- Static export on Cloudflare Pages. `npm run build` writes `out/`. No server runtime. The old Vercel URL stays up for now.
 
-The live demo is [https://battery-because.vercel.app](https://battery-because.vercel.app).
+The live demo is [https://battery-because.pages.dev](https://battery-because.pages.dev). The previous deployment at [https://battery-because.vercel.app](https://battery-because.vercel.app) stays up for now.
 
 ## Known gaps / next ideas
 
 - Data grid, filters, timeline, and approval trace follow the ReUI and affectUI patterns but are built on these tokens. The free registry blocks were not imported, so the console would not pick up a second theme.
 - Questions are a fixed set of intents. An LLM can sit behind `explain()` later; it is not wired up.
 - No real market data, no multi-user auth, no email alerts.
+- The site is a static export. There is no server to refresh the book or send mail. New data has to be computed at build time or in the browser.
 - The market benchmark is energy arbitrage with perfect hindsight, then 80%. It does not include capacity revenue, so a capacity-heavy day can sit "above market" and still miss the plan.
 
 ## Rules

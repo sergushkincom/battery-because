@@ -10,6 +10,10 @@ Read [docs/PROJECT.md](docs/PROJECT.md) before changing this repo. It is the pas
 - Mock data only. No env vars and no external market APIs. Explanation numbers must match the computed book; extend the tests in `tests/invariants.test.ts` when you change the bridge or the sentences.
 - Keep the look in the passport: IBM Plex Sans and Mono, the Volt palette (electric violet for action, orange for attention, teal for charge), a 4px grid, one table row height, one primary action per view, 6px radius, opaque surfaces. No blur, no Geist, no mint.
 
+## Hosting
+
+Cloudflare Pages at https://battery-because.pages.dev. Static only. Build command `npm run build`, output directory `out`. The old https://battery-because.vercel.app deployment stays for now. No server code: no API routes, no middleware, no server actions, no Pages Functions.
+
 ## Checks
 
 ```bash
@@ -18,6 +22,7 @@ npm run typecheck
 npm run test
 npm run check:names
 npm run build
+npm run check:static
 npm run test:e2e
 ```
 

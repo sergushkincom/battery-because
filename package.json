@@ -4,13 +4,17 @@
   "private": true,
   "description": "Because — a console for grid-scale battery owners and operators. Every number comes with a reason.",
   "license": "MIT",
+  "packageManager": "npm@10.9.9",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "predev": "tsx scripts/write-book.ts",
     "build": "next build",
     "prebuild": "tsx scripts/write-book.ts",
-    "start": "next start",
-    "prestart": "tsx scripts/write-book.ts",
+    "start": "node scripts/serve-out.mjs",
+    "check:static": "node scripts/check-static-export.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

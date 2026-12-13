@@ -15,7 +15,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: process.env.CI || process.env.CAPTURE ? "npm run start" : "npm run dev",
+    command: process.env.CI || process.env.CAPTURE ? "npm start" : "npm run dev",
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

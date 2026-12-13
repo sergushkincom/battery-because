@@ -2,6 +2,9 @@ import { Live } from "@/components/live";
 import { MarketsScreen } from "@/components/screens/markets-screen";
 import { BAKED_QUERY } from "@/lib/baked";
 import { getDataset } from "@/lib/mock/generate";
+import { pageMeta } from "@/lib/site";
+
+export const metadata = pageMeta("/markets");
 
 export default function MarketsPage() {
   return (

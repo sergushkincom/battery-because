@@ -8,6 +8,7 @@ const config = [
       "test-results/**",
       "lib/mock/data/**",
       "docs/screenshots/**",
+      "out/**",
     ],
   },
 ];

@@ -2,6 +2,9 @@ import { Live } from "@/components/live";
 import { ReportsScreen } from "@/components/screens/reports-screen";
 import { BAKED_QUERY } from "@/lib/baked";
 import { getDataset } from "@/lib/mock/generate";
+import { pageMeta } from "@/lib/site";
+
+export const metadata = pageMeta("/reports");
 
 export default function ReportsPage() {
   return (

@@ -6,6 +6,7 @@ import { SearchParamsBridge } from "@/components/search-params-bridge";
 import { Shell } from "@/components/shell";
 import { getDataset } from "@/lib/mock/generate";
 import { REPORTS } from "@/lib/reports";
+import { pageMeta, SITE_ORIGIN } from "@/lib/site";
 import { formatDayShort } from "@/lib/time";
 import "./globals.css";
 
@@ -21,9 +22,13 @@ const mono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   title: "Because — battery revenue, with the reason",
   description: "A console for owners and operators of grid-scale batteries. Every number comes with a reason.",
+  ...pageMeta("/"),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
