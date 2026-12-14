@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AiMark } from "@/components/ai-mark";
 import { AssetTable } from "@/components/asset-table";
 import { StackedMarkets } from "@/components/charts";
 import { KpiCard } from "@/components/kpi-card";
@@ -8,6 +9,7 @@ import { marketPosition } from "@/lib/explain";
 import { POSITION_LABEL } from "@/lib/labels";
 import { linkTo, portfolioExplain, tradingInPortfolio } from "@/lib/page-model";
 import { rollup } from "@/lib/explain";
+import { benchmarkFact, planFact, whyFor } from "@/lib/provenance";
 import type { Dataset } from "@/lib/mock/generate";
 import type { ViewQuery } from "@/lib/query";
 import { DEMO_TODAY } from "@/lib/time";
@@ -16,16 +18,29 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
   const view = portfolioExplain(ds, q);
   const metrics = rollup(view.actual);
   const position = marketPosition(metrics.totalCents, metrics.benchmarkCents);
-  const mw = tradingInPortfolio(ds, q.portfolio).reduce((sum, asset) => sum + asset.powerKw, 0) / 1000;
-  const days = Math.max(1, view.actual.length / Math.max(1, tradingInPortfolio(ds, q.portfolio).length));
+  const trading = tradingInPortfolio(ds, q.portfolio);
+  const mw = trading.reduce((sum, asset) => sum + asset.powerKw, 0) / 1000;
+  const days = Math.max(1, view.actual.length / Math.max(1, trading.length));
   const perMwYear = mw > 0 ? (metrics.totalCents / 100 / mw) * (365 / days) : 0;
   const vsPlan = metrics.planCents ? ((metrics.totalCents - metrics.planCents) / Math.abs(metrics.planCents)) * 100 : 0;
   const charged = view.actual.reduce((sum, row) => sum + row.chargedMwh, 0);
   const pending = ds.approvals.filter(
-    (item) => item.state === "pending" && tradingInPortfolio(ds, q.portfolio).some((asset) => asset.id === item.assetId),
+    (item) => item.state === "pending" && trading.some((asset) => asset.id === item.assetId),
   ).length;
   const reason = view.explanation.sentences[0]?.text ?? view.explanation.headline;
   const portfolio = ds.portfolios.find((item) => item.id === q.portfolio) ?? ds.portfolios[0];
+  const lead = [...view.rows].filter((row) => row.trading).sort((a, b) => b.metrics.planCents - a.metrics.planCents)[0];
+  const why = lead ? whyFor(q, lead.asset.id, view.window.from, view.window.to) : null;
+  const whyLabel = lead && trading.length > 1 ? `Open the Why view for ${lead.asset.name}` : (why?.label ?? "Open the Why view");
+  const made = why
+    ? {
+        whyHref: why.href,
+        whyLabel,
+        assetIds: trading.map((asset) => asset.id),
+        windowLabel: `${view.window.from} to ${view.window.to}`,
+        partial: view.window.from <= DEMO_TODAY && view.window.to >= DEMO_TODAY,
+      }
+    : null;
   const series = groupByDate(view.actual).map((row) => ({
     label: row.date.slice(5),
     DA: row.DA / 100,
@@ -88,6 +103,25 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
           meta={formatPct(vsPlan)}
           tone={vsPlan >= 0 ? "up" : "down"}
           reason={reason}
+          source={
+            made ? (
+              <>
+                plan <span className="num text-foreground">{formatEUR(metrics.planCents, q.locale, 0)}</span>
+                <AiMark
+                  fact={planFact({
+                    ds,
+                    locale: q.locale,
+                    planCents: metrics.planCents,
+                    assetIds: made.assetIds,
+                    windowLabel: made.windowLabel,
+                    partial: made.partial,
+                    whyHref: made.whyHref,
+                    whyLabel: made.whyLabel,
+                  })}
+                />
+              </>
+            ) : null
+          }
         />
         <KpiCard
           id="benchmark"
@@ -98,6 +132,22 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
           meta={POSITION_LABEL[position]}
           tone={position === "below" ? "down" : position === "above" ? "up" : "flat"}
           reason="Benchmark is a same-size battery with perfect hindsight, then 80%."
+          source={
+            made ? (
+              <>
+                benchmark <span className="num text-foreground">{formatEUR(metrics.benchmarkCents, q.locale, 0)}</span>
+                <AiMark
+                  fact={benchmarkFact({
+                    locale: q.locale,
+                    cents: metrics.benchmarkCents,
+                    windowLabel: made.windowLabel,
+                    whyHref: made.whyHref,
+                    whyLabel: made.whyLabel,
+                  })}
+                />
+              </>
+            ) : null
+          }
         />
         <KpiCard
           id="energy"

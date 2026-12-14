@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
+import { AiMark } from "@/components/ai-mark";
 import { MotionIcon } from "@/components/motion-icons";
 import { ReportActions } from "@/components/report-actions";
 import { AudienceSwitch, DailyChart, ManagerNote } from "@/components/report-client";
@@ -10,9 +12,10 @@ import { formatEUR, formatMwh, formatNumber, formatSignedEUR } from "@/lib/forma
 import { OUTAGE_LABEL } from "@/lib/labels";
 import type { Dataset } from "@/lib/mock/generate";
 import { findAsset, linkTo, tradingInPortfolio } from "@/lib/page-model";
+import { benchmarkFact, forecastFact, planFact, whyFor } from "@/lib/provenance";
 import type { ViewQuery } from "@/lib/query";
 import { findReport, reportFigures } from "@/lib/reports";
-import { formatDayShort, formatStamp } from "@/lib/time";
+import { DEMO_TODAY, formatDayShort, formatStamp } from "@/lib/time";
 
 const AUDIENCES = [
   { id: "investor", label: "Investor", lead: "Investor view: result versus plan and versus the market benchmark." },
@@ -50,6 +53,45 @@ export function ReportScreen({ periodId, ds, q }: { periodId: string; ds: Datase
     return { id: item.id, name: item.name, mw: item.powerKw / 1000, cents, delta: cents - plan };
   });
 
+  const lead = [...assets].sort((a, b) => {
+    const planFor = (id: string) => actual.filter((row) => row.assetId === id).reduce((sum, row) => sum + row.budgetCents, 0);
+    return planFor(b.id) - planFor(a.id);
+  })[0];
+  const why = lead ? whyFor(q, lead.id, period.from, period.to) : null;
+  const whyLabel = lead && assets.length > 1 ? `Open the Why view for ${lead.name}` : (why?.label ?? "Open the Why view");
+  const windowLabel = `${period.from} to ${period.to}`;
+  const partialPlan = period.from <= DEMO_TODAY && period.to >= DEMO_TODAY;
+  const planMade = why
+    ? planFact({
+        ds,
+        locale: q.locale,
+        planCents: metrics.planCents,
+        assetIds: assets.map((item) => item.id),
+        windowLabel,
+        partial: partialPlan,
+        whyHref: why.href,
+        whyLabel,
+      })
+    : null;
+  const benchmarkMade = why
+    ? benchmarkFact({
+        locale: q.locale,
+        cents: metrics.benchmarkCents,
+        windowLabel,
+        whyHref: why.href,
+        whyLabel,
+      })
+    : null;
+  const forecastMade = why
+    ? forecastFact({
+        locale: q.locale,
+        cents: explanation.baselineCents,
+        windowLabel,
+        forward: period.to > DEMO_TODAY,
+        whyHref: why.href,
+        whyLabel,
+      })
+    : null;
   const summary = [audience.lead, explanation.headline, ...explanation.sentences.map((sentence) => sentence.text)];
   const rows = [
     { label: "Revenue", value: formatEUR(metrics.totalCents, q.locale, 0) },
@@ -107,8 +149,32 @@ export function ReportScreen({ periodId, ds, q }: { periodId: string; ds: Datase
 
       <section aria-label="Key figures" className="card grid grid-cols-2 lg:grid-cols-4">
         <Kpi label="Revenue" value={formatEUR(metrics.totalCents, q.locale, 0)} note={`${formatEUR(metrics.totalCents / Math.max(1, figures.coveredDays), q.locale, 0)} a day`} />
-        <Kpi label="Vs plan" value={<Delta cents={planDelta} locale={q.locale} />} note={`${planShare(metrics.totalCents, metrics.planCents)} of ${formatEUR(metrics.planCents, q.locale, 0)}`} />
-        <Kpi label="Vs benchmark" value={<Delta cents={benchmarkDelta} locale={q.locale} />} note={`benchmark ${formatEUR(metrics.benchmarkCents, q.locale, 0)}`} />
+        <Kpi
+          label="Vs plan"
+          value={<Delta cents={planDelta} locale={q.locale} />}
+          note={
+            <>
+              {planShare(metrics.totalCents, metrics.planCents)} of{" "}
+              <span className="inline-flex items-center gap-1">
+                <span className="num text-foreground">{formatEUR(metrics.planCents, q.locale, 0)}</span>
+                {planMade ? <AiMark fact={planMade} /> : null}
+              </span>
+            </>
+          }
+        />
+        <Kpi
+          label="Vs benchmark"
+          value={<Delta cents={benchmarkDelta} locale={q.locale} />}
+          note={
+            <>
+              benchmark{" "}
+              <span className="inline-flex items-center gap-1">
+                <span className="num text-foreground">{formatEUR(metrics.benchmarkCents, q.locale, 0)}</span>
+                {benchmarkMade ? <AiMark fact={benchmarkMade} /> : null}
+              </span>
+            </>
+          }
+        />
         <Kpi
           label="Availability"
           value={`${formatNumber(metrics.availabilityPct, q.locale, 1)}%`}
@@ -122,7 +188,13 @@ export function ReportScreen({ periodId, ds, q }: { periodId: string; ds: Datase
             <h2 id="daily-title" className="item-title mb-2">
               Revenue per day
             </h2>
-            <DailyChart days={figures.days} locale={q.locale} />
+            <DailyChart
+              days={figures.days}
+              locale={q.locale}
+              windowPlan={planMade ?? undefined}
+              whyHref={why?.href}
+              whyLabel={whyLabel}
+            />
           </section>
 
           <section className="card overflow-hidden" aria-labelledby="bridge-title">
@@ -139,6 +211,7 @@ export function ReportScreen({ periodId, ds, q }: { periodId: string; ds: Datase
               closeCents={explanation.actualCents}
               locale={q.locale}
               rows={explanation.bridge.filter((row) => row.cents !== 0).map((row) => ({ key: row.label, label: row.label, cents: row.cents }))}
+              openMark={forecastMade ? <AiMark fact={forecastMade} /> : undefined}
             />
           </section>
         </div>
@@ -243,7 +316,7 @@ function planShare(totalCents: number, planCents: number): string {
   return planCents > 0 ? `${Math.round((totalCents / planCents) * 100)}%` : "—";
 }
 
-function Kpi({ label, value, note }: { label: string; value: React.ReactNode; note: string }) {
+function Kpi({ label, value, note }: { label: string; value: ReactNode; note: ReactNode }) {
   return (
     <div className="kpi-cell grid content-start gap-1 p-4">
       <p className="label">{label}</p>

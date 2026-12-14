@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ReportDay } from "@/lib/reports";
 import { formatEUR, formatSignedEUR, type Locale } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export function BridgeTable({
   closeCents,
   rows,
   locale,
+  openMark,
 }: {
   openLabel: string;
   openCents: number;
@@ -41,6 +43,8 @@ export function BridgeTable({
   closeCents: number;
   rows: BridgeRow[];
   locale: Locale;
+  /** Sits on the opening amount when that amount is a forecast. */
+  openMark?: ReactNode;
 }) {
   const maxAbs = Math.max(1, ...rows.map((row) => Math.abs(row.cents)));
   const net = closeCents - openCents;
@@ -65,7 +69,12 @@ export function BridgeTable({
               {openLabel}
             </th>
             <td className="hidden sm:table-cell" />
-            <td className="num text-right">{formatEUR(openCents, locale, 0)}</td>
+            <td className="num text-right">
+              <span className="inline-flex items-center justify-end gap-1">
+                {formatEUR(openCents, locale, 0)}
+                {openMark}
+              </span>
+            </td>
           </tr>
           {rows.map((row) => {
             const up = row.cents > 0;

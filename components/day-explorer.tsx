@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AiMark } from "@/components/ai-mark";
 import { DispatchTimeline, type TimelinePoint } from "@/components/charts";
 import { formatEUR, type Locale } from "@/lib/format";
-import { formatClock } from "@/lib/time";
+import { forecastFact, offerFact } from "@/lib/provenance";
+import { formatClock, formatStamp } from "@/lib/time";
 import type { Decision, DispatchInterval, MarketPrice, WeatherDriver } from "@/lib/types";
 import { slotStory } from "@/lib/story";
 
@@ -15,6 +17,8 @@ export function DayExplorer({
   timeZone,
   locale,
   forecast,
+  whyHref,
+  whyLabel,
 }: {
   intervals: DispatchInterval[];
   prices: MarketPrice[];
@@ -23,6 +27,8 @@ export function DayExplorer({
   timeZone: string;
   locale: Locale;
   forecast: boolean;
+  whyHref: string;
+  whyLabel: string;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const priceByTs = useMemo(() => new Map(prices.map((price) => [price.ts, price])), [prices]);
@@ -63,11 +69,46 @@ export function DayExplorer({
           <h3 className="item-title">{decision.action === "hold" ? "Held" : decision.action === "charge" ? "Charged" : "Discharged"}</h3>
           <p className="mt-1">{decision.reason}</p>
           {decision.alternative && (
-            <p className="mt-2 text-[12px] text-muted-foreground">
-              Alternative considered: {decision.alternative.label}, expected {formatEUR(decision.alternative.expectedCents, locale, 0)}.
+            <p className="mt-2 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">
+              Alternative considered: {decision.alternative.label}, expected
+              <span className="inline-flex items-center gap-1">
+                <span className="num text-foreground">{formatEUR(decision.alternative.expectedCents, locale, 0)}</span>
+                <AiMark
+                  fact={offerFact({
+                    locale,
+                    expectedCents: decision.alternative.expectedCents,
+                    when: formatStamp(decision.ts, timeZone),
+                    offer: decision.drivers[0]?.valueText,
+                    whyHref,
+                    whyLabel,
+                  })}
+                />
+              </span>
+              .
             </p>
           )}
-          <p className="num mt-2 text-[12px]">Result {formatEUR(decision.revenueCents, locale, 0)}</p>
+          <p className="mt-2 flex items-center gap-1 text-[12px]">
+            Result{" "}
+            {forecast ? (
+              <span className="inline-flex items-center gap-1">
+                <span className="num">{formatEUR(decision.revenueCents, locale, 0)}</span>
+                <AiMark
+                  fact={forecastFact({
+                    locale,
+                    cents: decision.revenueCents,
+                    windowLabel: formatStamp(decision.ts, timeZone),
+                    forward: true,
+                    whyHref,
+                    whyLabel,
+                    subject: "Forecast result",
+                    spoken: "forecast result",
+                  })}
+                />
+              </span>
+            ) : (
+              <span className="num">{formatEUR(decision.revenueCents, locale, 0)}</span>
+            )}
+          </p>
           <a className="mt-2 inline-block text-[12px] link" href={`/assets/${decision.assetId}/log?focus=${decision.id}`}>
             Open in the audit log
           </a>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { AiMark } from "@/components/ai-mark";
 import { AssetTabs } from "@/components/asset-tabs";
 import { notFound } from "next/navigation";
 import { RevenueHeatmap, WaterfallChart } from "@/components/charts";
@@ -12,6 +13,7 @@ import { formatEUR, formatSignedEUR } from "@/lib/format";
 import { PLAN_LABEL, POSITION_LABEL, MARKET_LABEL } from "@/lib/labels";
 import type { Dataset } from "@/lib/mock/generate";
 import { findAsset, linkTo, resolvedDate } from "@/lib/page-model";
+import { benchmarkFact, forecastFact, planFact, whyFor } from "@/lib/provenance";
 import type { ViewQuery } from "@/lib/query";
 import { addDays, DEMO_TODAY, formatDay, FORECAST_END, offsetHours, slotIso, WINDOW_START } from "@/lib/time";
 
@@ -50,6 +52,42 @@ export function AssetDayScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
   }));
   const position = daily?.trading ? marketPosition(daily.totalCents, daily.benchmarkCents) : "inline";
   const sub = (path: string) => linkTo(q, path, { date });
+  const why = whyFor(q, asset.id, date, date);
+  const weatherDay = ds.weatherDaily.find((row) => row.country === asset.country && row.date === date);
+  const forward = date > DEMO_TODAY;
+  const forecast = daily?.trading && forward
+    ? forecastFact({
+        locale: q.locale,
+        cents: daily.totalCents,
+        windowLabel: formatDay(date),
+        forward: true,
+        whyHref: why.href,
+        whyLabel: why.label,
+        windFcMw: weatherDay?.windFcMw,
+        solarFcMw: weatherDay?.solarFcMw,
+      })
+    : null;
+  const plan = daily?.trading && !forward && daily.budgetCents !== 0
+    ? planFact({
+        ds,
+        locale: q.locale,
+        planCents: daily.budgetCents,
+        assetIds: [asset.id],
+        windowLabel: formatDay(date),
+        partial: date === DEMO_TODAY,
+        whyHref: why.href,
+        whyLabel: why.label,
+      })
+    : null;
+  const benchmark = daily?.trading && !forward && daily.benchmarkCents !== 0
+    ? benchmarkFact({
+        locale: q.locale,
+        cents: daily.benchmarkCents,
+        windowLabel: formatDay(date),
+        whyHref: why.href,
+        whyLabel: why.label,
+      })
+    : null;
 
   return (
     <div className="grid gap-4">
@@ -84,9 +122,49 @@ export function AssetDayScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
       <RevenueHeatmap cells={heatmap} selected={date} />
       {daily?.trading && (
         <section className="grid gap-3 md:grid-cols-4">
-          <Mini label="Revenue" value={formatEUR(daily.totalCents, q.locale, 0)} />
-          <Mini label="Vs plan" value={formatSignedEUR(daily.totalCents - daily.budgetCents, q.locale, 0)} extra={<StateChip tone={toneForPlan(daily.state)} mark={markForPlan(daily.state)}>{PLAN_LABEL[daily.state]}</StateChip>} />
-          <Mini label="Vs market" value={formatSignedEUR(daily.totalCents - daily.benchmarkCents, q.locale, 0)} extra={<StateChip tone={toneForPosition(position)}>{POSITION_LABEL[position]}</StateChip>} />
+          <Mini
+            label="Revenue"
+            value={
+              forecast ? (
+                <span className="inline-flex items-center gap-1.5">
+                  {formatEUR(daily.totalCents, q.locale, 0)}
+                  <AiMark fact={forecast} />
+                </span>
+              ) : (
+                formatEUR(daily.totalCents, q.locale, 0)
+              )
+            }
+          />
+          <Mini
+            label="Vs plan"
+            value={formatSignedEUR(daily.totalCents - daily.budgetCents, q.locale, 0)}
+            extra={
+              <>
+                <StateChip tone={toneForPlan(daily.state)} mark={markForPlan(daily.state)}>{PLAN_LABEL[daily.state]}</StateChip>
+                {plan ? (
+                  <span className="mt-1 flex items-center gap-1 text-[12px] text-muted-foreground">
+                    plan <span className="num text-foreground">{formatEUR(daily.budgetCents, q.locale, 0)}</span>
+                    <AiMark fact={plan} />
+                  </span>
+                ) : null}
+              </>
+            }
+          />
+          <Mini
+            label="Vs market"
+            value={formatSignedEUR(daily.totalCents - daily.benchmarkCents, q.locale, 0)}
+            extra={
+              <>
+                <StateChip tone={toneForPosition(position)}>{POSITION_LABEL[position]}</StateChip>
+                {benchmark ? (
+                  <span className="mt-1 flex items-center gap-1 text-[12px] text-muted-foreground">
+                    benchmark <span className="num text-foreground">{formatEUR(daily.benchmarkCents, q.locale, 0)}</span>
+                    <AiMark fact={benchmark} />
+                  </span>
+                ) : null}
+              </>
+            }
+          />
           <Mini label="Cycles" value={daily.cycles.toFixed(2)} extra={<span className="text-[12px] text-muted-foreground">{Math.round(daily.availabilityPct)}% available</span>} />
         </section>
       )}
@@ -101,6 +179,8 @@ export function AssetDayScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
             timeZone={asset.timezone}
             locale={q.locale}
             forecast={date > DEMO_TODAY}
+            whyHref={why.href}
+            whyLabel={why.label}
           />
         </article>
         <aside className="grid gap-3">
@@ -143,7 +223,7 @@ export function AssetDayScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
   );
 }
 
-function Mini({ label, value, extra }: { label: string; value: string; extra?: ReactNode }) {
+function Mini({ label, value, extra }: { label: string; value: ReactNode; extra?: ReactNode }) {
   return (
     <article className="card grid content-start gap-1.5 px-4 py-3.5">
       <h2 className="label">{label}</h2>

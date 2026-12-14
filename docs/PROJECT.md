@@ -82,6 +82,7 @@ Dense B2B console. Not a marketing page.
 - Type scale: page title 22/28 semibold (Reports 24/32), section title 15/22 semibold, labels 12 medium muted, body 13. KPI figures 26px mono.
 - Controls: one height (32px), one border, a quiet hover and a 3px ring (`--ring-width`) on keyboard focus. The period switch is a segmented control; selects use one chevron.
 - Status chips carry a coloured dot and a word. Every text and background pair holds WCAG AA in both themes.
+- A machine-made number carries a small AI mark: the letters AI on electric violet, 6px radius, a 24px hit target. Click or keyboard focus opens an opaque popover. Metered numbers have no mark. Confidence inside the popover is a named state.
 - Motion: 120–220ms ease-out for hover, focus, tabs and new panels. Portfolio revenue, versus plan, versus the market benchmark, and discharged energy count up once from zero when the card enters the view, then the reason line slides in. Navigation and status icons play once on hover or focus, and again when that item's status changes: on plan, below plan, needs approval, maintenance, and the sidebar. The needs-attention mark nudges once when it appears and does not loop. Reduced motion leaves the icons still and shows the finished figures. CSS first; the `motion` library only where an element moves between places (the report audience underline), under `MotionConfig reducedMotion="user"`. On an approval, Approve collapses the buttons into an "Approved by …" row: the check draws once, and the status chip washes to its new colour. Reject opens the reason with a height and opacity transition. Reduced motion shows the finished row, the drawn check, and the new chip.
 - No Geist.
 - Light theme for owners. Dark theme for operators. Both are complete.
@@ -130,6 +131,7 @@ Done:
 - Navigation and status icons play a short motion on hover, focus, and when that status changes. The needs-attention mark nudges once when it appears. Reduced motion keeps every icon still.
 - The console is prerendered. Role, portfolio, period, locale, date, audience and the other shareable fields are applied in the browser, so a visit reads a static file.
 - Static export on Cloudflare Pages. `npm run build` writes `out/`. No server runtime. The old Vercel URL stays up for now.
+- Machine-made figures carry a small AI mark: the plan, the morning forecast, a bid's expected range, a refused bid, the maintenance-window forecast, and the hindsight benchmark. Click or keyboard focus opens how that number was made: the inputs, when the demo book produced it, a named confidence, and a link to the Why view. Settled revenue, energy, availability, and market prices have no mark. Confidence is a named state (Firm, Partial, Forward, Morning book, Open, Closed, Refused, Hindsight, Decided).
 
 The live demo is [https://battery-because.pages.dev](https://battery-because.pages.dev). The previous deployment at [https://battery-because.vercel.app](https://battery-because.vercel.app) stays up for now.
 
@@ -140,6 +142,7 @@ The live demo is [https://battery-because.pages.dev](https://battery-because.pag
 - No real market data, no multi-user auth, no email alerts.
 - The site is a static export. There is no server to refresh the book or send mail. New data has to be computed at build time or in the browser.
 - The market benchmark is energy arbitrage with perfect hindsight, then 80%. It does not include capacity revenue, so a capacity-heavy day can sit "above market" and still miss the plan.
+- The AI mark reads the seeded book. The popover says the run is that demo book, not a live model. A future day has no settled Why bridge, so its link opens the latest settled window for the same asset.
 
 ## Rules
 
