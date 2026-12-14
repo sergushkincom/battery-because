@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion, MotionConfig } from "motion/react";
+import { AiMark } from "@/components/ai-mark";
 import { useDemo } from "@/components/demo-store";
 import type { ReportDay } from "@/lib/reports";
 import { formatEUR, formatSignedEUR, type Locale } from "@/lib/format";
+import { dayPlanFact, type MadeFact } from "@/lib/provenance";
 import { formatDayShort } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +33,19 @@ export function AudienceSwitch({ options, current }: { options: { id: string; la
 }
 
 /** Revenue per day with the plan as a step line. Hover, or focus and use the arrow keys, to read one day. */
-export function DailyChart({ days, locale }: { days: ReportDay[]; locale: Locale }) {
+export function DailyChart({
+  days,
+  locale,
+  windowPlan,
+  whyHref,
+  whyLabel,
+}: {
+  days: ReportDay[];
+  locale: Locale;
+  windowPlan?: MadeFact;
+  whyHref?: string;
+  whyLabel?: string;
+}) {
   const [index, setIndex] = useState<number | null>(null);
   const max = Math.max(1, ...days.flatMap((day) => [day.cents, day.planCents]));
   const n = days.length;
@@ -42,15 +56,26 @@ export function DailyChart({ days, locale }: { days: ReportDay[]; locale: Locale
   const plan = days.reduce((sum, day) => sum + day.planCents, 0);
 
   return (
-    <figure className="grid gap-3">
+    <figure
+      className="grid gap-3"
+      onPointerLeave={(event) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && event.currentTarget.contains(next)) return;
+        if (next instanceof Element && next.closest(".ai-mark-pop")) return;
+        setIndex(null);
+      }}
+    >
       <div className="flex min-h-[20px] flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[12px]" aria-live="polite">
         {shown ? (
           <>
             <span className="font-medium">{formatDayShort(shown.date)}</span>
             <span className="flex gap-3">
               <span className="num">{formatEUR(shown.cents, locale, 0)}</span>
-              <span className="text-muted-foreground">
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
                 plan <span className="num">{formatEUR(shown.planCents, locale, 0)}</span>
+                {whyHref && whyLabel ? (
+                  <AiMark fact={dayPlanFact({ locale, cents: shown.planCents, date: shown.date, whyHref, whyLabel })} />
+                ) : null}
               </span>
               <span className={cn("num", shown.cents - shown.planCents >= 0 ? "text-up" : "text-down")}>{formatSignedEUR(shown.cents - shown.planCents, locale, 0)}</span>
               {shown.outage && <span className="text-accent">Outage</span>}
@@ -59,7 +84,11 @@ export function DailyChart({ days, locale }: { days: ReportDay[]; locale: Locale
         ) : (
           <>
             <span className="text-muted-foreground">
-              {n} days · <span className="num text-foreground">{formatEUR(total, locale, 0)}</span> against a plan of <span className="num text-foreground">{formatEUR(plan, locale, 0)}</span>
+              {n} days · <span className="num text-foreground">{formatEUR(total, locale, 0)}</span> against a plan of{" "}
+              <span className="inline-flex items-center gap-1">
+                <span className="num text-foreground">{windowPlan ? windowPlan.amount : formatEUR(plan, locale, 0)}</span>
+                {windowPlan ? <AiMark fact={windowPlan} /> : null}
+              </span>
             </span>
             <span className="flex gap-3 text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
@@ -80,8 +109,13 @@ export function DailyChart({ days, locale }: { days: ReportDay[]; locale: Locale
         role="img"
         tabIndex={0}
         aria-label={`Revenue per day against plan, ${n} days. Use the arrow keys to read one day.`}
-        onPointerLeave={() => setIndex(null)}
-        onBlur={() => setIndex(null)}
+        onBlur={(event) => {
+          const next = event.relatedTarget;
+          const figure = event.currentTarget.parentElement;
+          if (next instanceof Node && figure?.contains(next)) return;
+          if (next instanceof Element && next.closest(".ai-mark-pop")) return;
+          setIndex(null);
+        }}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") setIndex((i) => Math.min(n - 1, (i ?? -1) + 1));
           else if (event.key === "ArrowLeft") setIndex((i) => Math.max(0, (i ?? n) - 1));

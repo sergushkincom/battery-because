@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { MotionIcon } from "@/components/motion-icons";
 import { formatCount, type CountKind, type Locale } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,8 @@ type Props = {
   reason: string;
   tone?: Tone;
   locale: Locale;
+  /** A machine-made figure that sits with this card, such as the plan the gap is measured against. */
+  source?: ReactNode;
   /** Layout classes from the grid, such as a column span or an order change. */
   className?: string;
 } & ({ kind: CountKind; target: number } | { kind: "static"; text: string });
@@ -26,7 +28,7 @@ function easeOut(t: number): number {
 }
 
 export function KpiCard(props: Props) {
-  const { id, label, meta, reason, tone = "flat", locale, className } = props;
+  const { id, label, meta, reason, tone = "flat", locale, className, source } = props;
   const counting = props.kind !== "static";
   const target = props.kind === "static" ? 0 : props.target;
   const kind = props.kind;
@@ -139,6 +141,7 @@ export function KpiCard(props: Props) {
         {tone === "attention" ? <MotionIcon name="needs-attention" size={14} /> : null}
         {meta}
       </p>
+      {source ? <div className="mt-1 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">{source}</div> : null}
       <p
         className="kpi-reason mt-2 line-clamp-2 border-t border-border pt-2 text-[12px] leading-[18px] text-muted-foreground md:mt-3 md:line-clamp-3 md:pt-3"
         data-state={phase}

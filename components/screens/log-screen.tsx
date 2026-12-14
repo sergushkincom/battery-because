@@ -10,6 +10,7 @@ export function LogScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
       locale={q.locale}
       title="Audit log"
       intro="Every bid, dispatch, override, approval and alert, with the reason and the state."
+      query={q}
     />
   );
 }

@@ -336,6 +336,24 @@ body {
     text-decoration: underline;
   }
 
+  /* AI mark: 16px stamp, 24px hit target. The popover is placed before it is shown. */
+  .ai-mark-button::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  .ai-mark-pop {
+    visibility: hidden;
+  }
+  .ai-mark-pop.is-placed {
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ai-mark-pop.is-placed {
+      animation: fade-up 160ms var(--ease-out) both;
+    }
+  }
+
   /* Tables */
   .table-wrap {
     overflow-x: auto;

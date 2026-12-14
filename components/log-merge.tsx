@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AiMark } from "@/components/ai-mark";
 import { useDemo } from "@/components/demo-store";
 import { DownloadCsv } from "@/components/download-csv";
 import { StateChip, toneForAudit } from "@/components/state-chip";
 import { formatEUR, type Locale } from "@/lib/format";
 import { ACTOR_LABEL, AUDIT_STATE_LABEL } from "@/lib/labels";
+import { bidEffectFact, whyFor } from "@/lib/provenance";
+import type { ViewQuery } from "@/lib/query";
 import { formatStamp } from "@/lib/time";
 import type { AuditEntry } from "@/lib/types";
 
@@ -17,6 +20,7 @@ export function LogMerge({
   intro,
   assetId,
   nav,
+  query,
 }: {
   seed: AuditEntry[];
   assets: { id: string; name: string; timezone: string }[];
@@ -24,7 +28,7 @@ export function LogMerge({
   title: string;
   intro: string;
   assetId?: string;
-  query?: unknown;
+  query: ViewQuery;
   nav?: React.ReactNode;
 }) {
   const demo = useDemo();
@@ -87,6 +91,9 @@ export function LogMerge({
       <ol className="grid gap-2">
         {visible.map((row) => {
           const asset = names.get(row.assetId);
+          const zone = asset?.timezone ?? "Europe/Berlin";
+          const when = formatStamp(row.ts, zone);
+          const why = row.type === "bid" ? whyFor(query, row.assetId, row.ts.slice(0, 10), row.ts.slice(0, 10)) : null;
           return (
             <li key={row.id} className="card px-4 py-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -94,9 +101,26 @@ export function LogMerge({
                 <StateChip tone={toneForAudit(row.state)}>{AUDIT_STATE_LABEL[row.state]}</StateChip>
               </div>
               <p className="mt-1">{row.reason}</p>
-              <p className="num mt-1 text-[12px] text-muted-foreground">
-                {formatStamp(row.ts, asset?.timezone ?? "Europe/Berlin")} · {asset?.name ?? "Portfolio"} · {ACTOR_LABEL[row.actor.type]} {row.actor.name}
-                {row.effectCents != null ? ` · ${formatEUR(row.effectCents, locale, 0)}` : ""}
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">
+                <span className="num">
+                  {when} · {asset?.name ?? "Portfolio"} · {ACTOR_LABEL[row.actor.type]} {row.actor.name}
+                </span>
+                {row.effectCents != null && why ? (
+                  <span className="inline-flex items-center gap-1">
+                    <span className="num">· {formatEUR(row.effectCents, locale, 0)}</span>
+                    <AiMark
+                      fact={bidEffectFact({
+                        locale,
+                        effectCents: row.effectCents,
+                        when,
+                        whyHref: why.href,
+                        whyLabel: why.label,
+                      })}
+                    />
+                  </span>
+                ) : row.effectCents != null ? (
+                  <span className="num">· {formatEUR(row.effectCents, locale, 0)}</span>
+                ) : null}
               </p>
             </li>
           );

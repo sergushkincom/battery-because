@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AiMark } from "@/components/ai-mark";
 import { ApprovalActions, ApprovalChip } from "@/components/approval-actions";
 import { useDemo } from "@/components/demo-store";
 import { IconReplay } from "@/components/icon-replay";
@@ -10,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { formatEUR, type Locale } from "@/lib/format";
 import { MODE_LABEL } from "@/lib/labels";
 import { suggestCheaperWindow, windowImpact, type RevenueSlot } from "@/lib/maintenance";
-import { formatStamp, wallRangeError, zonedToIso } from "@/lib/time";
+import { bidFact, maintenanceFact, shiftFact } from "@/lib/provenance";
+import { DEMO_NOW, formatStamp, wallRangeError, zonedToIso } from "@/lib/time";
 import { WallClockField } from "@/components/wall-clock-field";
 import type { ApprovalRequest, Asset, AutonomyRule, Role } from "@/lib/types";
 
@@ -28,6 +30,8 @@ export function ControlDesk({
   role,
   locale,
   timeZone,
+  whyHref,
+  whyLabel,
 }: {
   asset: Asset;
   rules: AutonomyRule[];
@@ -36,6 +40,8 @@ export function ControlDesk({
   role: Role;
   locale: Locale;
   timeZone: string;
+  whyHref: string;
+  whyLabel: string;
 }) {
   const demo = useDemo();
   const canEdit = role === "owner";
@@ -124,8 +130,15 @@ export function ControlDesk({
               <ApprovalChip item={item} expiredTone="idle" />
             </div>
             <p className="mt-1">{item.reason}</p>
-            <p className="num mt-1 text-[12px]">
-              Expected {formatEUR(item.expectedCents[0], locale, 0)} to {formatEUR(item.expectedCents[1], locale, 0)} · gate {formatStamp(item.deadline, timeZone)}
+            <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px]">
+              Expected{" "}
+              <span className="inline-flex items-center gap-1">
+                <span className="num">
+                  {formatEUR(item.expectedCents[0], locale, 0)} to {formatEUR(item.expectedCents[1], locale, 0)}
+                </span>
+                <AiMark fact={bidFact({ locale, item, timeZone, whyHref, whyLabel })} />
+              </span>
+              <span className="num">· gate {formatStamp(item.deadline, timeZone)}</span>
             </p>
             <ApprovalActions item={item} role={role} />
           </article>
@@ -188,13 +201,44 @@ export function ControlDesk({
           </p>
         ) : (
           <p className="mt-3" data-forecast={impact.cents}>
-            Forecast net in this window: <span className="num font-medium">{formatEUR(impact.cents, locale, 0)}</span>.
+            Forecast net in this window:{" "}
+            <span className="inline-flex items-center gap-1">
+              <span className="num font-medium">{formatEUR(impact.cents, locale, 0)}</span>
+              <AiMark
+                fact={maintenanceFact({
+                  locale,
+                  cents: impact.cents,
+                  slots: slots.filter((slot) => slot.ts >= impact.startIso && slot.ts < impact.endIso).length,
+                  lostMw: mw,
+                  powerMw: asset.powerKw / 1000,
+                  forward: impact.startIso > DEMO_NOW,
+                  whyHref,
+                  whyLabel,
+                })}
+              />
+            </span>
+            .
             {impact.cents < 0 ? " Taking it offline avoids a charge, so the window is cheap." : " This is revenue the book would give up."}
           </p>
         )}
         {!rangeError && impact.suggestion && (
-          <p className="mt-1 text-[13px]">
-            Moving to {formatStamp(impact.suggestion.start, timeZone)}–{formatStamp(impact.suggestion.end, timeZone)} saves about {formatEUR(impact.suggestion.saveCents, locale, 0)}.
+          <p className="mt-1 flex flex-wrap items-center gap-1 text-[13px]">
+            Moving to {formatStamp(impact.suggestion.start, timeZone)}–{formatStamp(impact.suggestion.end, timeZone)} saves about{" "}
+            <span className="inline-flex items-center gap-1">
+              <span className="num">{formatEUR(impact.suggestion.saveCents, locale, 0)}</span>
+              <AiMark
+                fact={shiftFact({
+                  locale,
+                  saveCents: impact.suggestion.saveCents,
+                  currentCents: impact.cents,
+                  otherCents: impact.suggestion.cents,
+                  forward: impact.suggestion.start > DEMO_NOW,
+                  whyHref,
+                  whyLabel,
+                })}
+              />
+            </span>
+            .
           </p>
         )}
         <Button

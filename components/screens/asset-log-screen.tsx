@@ -17,6 +17,7 @@ export function AssetLogScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
       intro="What the system did, what a person changed, and why."
       assetId={asset.id}
       nav={<AssetTabs assetId={asset.id} active="log" href={(path) => linkTo(q, path)} />}
+      query={q}
     />
   );
 }

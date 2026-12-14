@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AiMark } from "@/components/ai-mark";
 import { AssetTabs } from "@/components/asset-tabs";
 import { notFound } from "next/navigation";
 import { WaterfallChart } from "@/components/charts";
@@ -8,9 +9,10 @@ import { formatEUR } from "@/lib/format";
 import { matchIntent, SUGGESTED } from "@/lib/intents";
 import type { Dataset } from "@/lib/mock/generate";
 import { findAsset, linkTo } from "@/lib/page-model";
+import { forecastFact, whyFor } from "@/lib/provenance";
 import type { ViewQuery } from "@/lib/query";
 import { sliceDays } from "@/lib/selectors";
-import { addDays } from "@/lib/time";
+import { addDays, DEMO_TODAY } from "@/lib/time";
 
 export function WhyScreen({ id, ds, q }: { id: string; ds: Dataset; q: ViewQuery }) {
   const asset = findAsset(ds, id);
@@ -46,6 +48,17 @@ export function WhyScreen({ id, ds, q }: { id: string; ds: Dataset; q: ViewQuery
     ...explanation.bridge.filter((row) => row.cents !== 0),
     { label: "Actual", cents: explanation.actualCents, total: true },
   ];
+  const why = whyFor(q, asset.id, from, to);
+  const morning = compare === "forecast"
+    ? forecastFact({
+        locale: q.locale,
+        cents: explanation.baselineCents,
+        windowLabel: `${from} to ${to}`,
+        forward: to > DEMO_TODAY,
+        whyHref: why.href,
+        whyLabel: why.label,
+      })
+    : null;
 
   return (
     <div className="grid gap-4">
@@ -67,6 +80,12 @@ export function WhyScreen({ id, ds, q }: { id: string; ds: Dataset; q: ViewQuery
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)]">
           <article className="card p-5">
             <h2 className="mb-3 section-title">Revenue bridge</h2>
+            {morning ? (
+              <p className="mb-3 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">
+                Morning forecast <span className="num text-foreground">{formatEUR(explanation.baselineCents, q.locale, 0)}</span>
+                <AiMark fact={morning} />
+              </p>
+            ) : null}
             <WaterfallChart rows={waterfall} locale={q.locale} animated />
           </article>
           <article className="card p-5">
