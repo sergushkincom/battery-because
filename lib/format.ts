@@ -16,6 +16,16 @@ export function formatSignedEUR(cents: number, locale: Locale = "en-GB", digits 
   return abs;
 }
 
+/** Compact vs-plan delta for a table cell: +€14k, −€8k, or a signed euro amount under €1,000. */
+export function formatPlanVariance(cents: number): string {
+  const euros = cents / 100;
+  const abs = Math.abs(euros);
+  const sign = cents > 0 ? "+" : cents < 0 ? "−" : "";
+  if (abs >= 1000) return `${sign}€${Math.round(abs / 1000)}k`;
+  if (cents === 0) return "€0";
+  return `${sign}€${Math.round(abs)}`;
+}
+
 export function formatNumber(value: number, locale: Locale = "en-GB", digits = 0): string {
   return new Intl.NumberFormat(locale, {
     minimumFractionDigits: digits,

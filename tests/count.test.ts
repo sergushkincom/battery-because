@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatEUR, formatNumber, formatSignedEUR } from "../lib/format";
+import { formatCount, formatEUR, formatNumber, formatPlanVariance, formatSignedEUR } from "../lib/format";
 
 describe("formatCount", () => {
   it("lands on the same strings the cards already use", () => {
@@ -17,5 +17,12 @@ describe("formatCount", () => {
     expect(formatCount("signed-eur", 7269499, 0, "de-DE")).toBe(`+${formatEUR(0, "de-DE", 0)}`);
     expect(formatCount("eur", 10381503, 0, "en-GB")).toBe(formatEUR(0, "en-GB", 0));
     expect(formatCount("mwh", 906.793, 0, "en-GB")).toBe(`${formatNumber(0, "en-GB", 0)} MWh`);
+  });
+});
+
+describe("formatPlanVariance", () => {
+  it("matches the compact table figures", () => {
+    expect(formatPlanVariance(1_400_000)).toBe("+€14k");
+    expect(formatPlanVariance(-800_000)).toBe("−€8k");
   });
 });
