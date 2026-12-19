@@ -37,7 +37,7 @@ export function ShowData({
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-2">
-      <button className="link text-[12px]" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="link text-[12px]" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {open ? "Hide data" : "Show data"}
       </button>
       {open && (
@@ -346,19 +346,20 @@ export function WaterfallChart({
           const emphasis = bridgeEmphasis(activeKey, bar.key);
           const tone = bar.total ? "total" : bar.cents < 0 ? "down" : bar.cents > 0 ? "up" : "flat";
           return (
-            <li
-              key={bar.key}
-              className="bridge-row flex justify-between gap-3 px-2 py-1 text-[12px]"
-              data-state={emphasis}
-              data-tone={tone}
-              tabIndex={0}
-              aria-current={emphasis === "active" ? "true" : undefined}
-              {...point(bar.key)}
-            >
-              <span>{bar.label}</span>
-              <span className={cn("num", !bar.total && bar.cents < 0 && "text-down", !bar.total && bar.cents > 0 && "text-up")}>
-                {bridgeAmount(bar, locale)}
-              </span>
+            <li key={bar.key}>
+              <button
+                type="button"
+                className="bridge-row flex w-full justify-between gap-3 px-2 py-1 text-left text-[12px]"
+                data-state={emphasis}
+                data-tone={tone}
+                aria-current={emphasis === "active" ? "true" : undefined}
+                {...point(bar.key)}
+              >
+                <span>{bar.label}</span>
+                <span className={cn("num", !bar.total && bar.cents < 0 && "text-down", !bar.total && bar.cents > 0 && "text-up")}>
+                  {bridgeAmount(bar, locale)}
+                </span>
+              </button>
             </li>
           );
         })}
@@ -457,7 +458,7 @@ function shortBridgeLabel(label: string): string {
 }
 
 function bucketClass(bucket: string): string {
-  if (bucket === "Strong") return "bg-up text-white dark:bg-up/75 dark:text-[#06180d]";
+  if (bucket === "Strong") return "heatmap-strong";
   if (bucket === "Solid") return "bg-up/45 text-foreground";
   if (bucket === "Soft") return "bg-up/20 text-foreground";
   return "bg-muted text-muted-foreground";

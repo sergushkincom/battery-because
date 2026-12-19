@@ -101,11 +101,12 @@ npm run typecheck
 npm run test
 npm run build
 npm run check:static
+npm run check:cost
 npm run test:e2e
 npm run check:names
 ```
 
-GitHub Actions runs the name check, lint, typecheck, unit tests, `npm run data`, the production build, and Playwright.
+GitHub Actions runs the name check, lint, typecheck, unit tests, `npm run data`, the production build, and Playwright. A separate cost-guard workflow fails a pull request if `middleware.ts` or `proxy.ts`, `force-dynamic` rendering, or unguarded image optimisation appears.
 
 ## Status
 
@@ -133,6 +134,8 @@ Done:
 - Static export on Cloudflare Pages. `npm run build` writes `out/`. No server runtime. The old Vercel URL stays up for now.
 - Machine-made figures carry a small AI mark: the plan, the morning forecast, a bid's expected range, a refused bid, the maintenance-window forecast, and the hindsight benchmark. Click or keyboard focus opens how that number was made: the inputs, when the demo book produced it, a named confidence, and a link to the Why view. Settled revenue, energy, availability, and market prices have no mark. Confidence is a named state (Firm, Partial, Forward, Morning book, Open, Closed, Refused, Hindsight, Decided).
 - The asset table marks the sorted column with `aria-sort` and a chevron. Search sits with the country and state filters, and Reset filters appears in the bar and in the empty state. Live rows show a compact vs-plan delta under revenue, such as −€80k on Lechfeld 1 over the last seven days.
+- Accessibility pass (Dec 2026): keyboard focus stays visible on the search field and the report day chart; body links are underlined; control borders meet 3:1; the class theme now drives the dark contrast pairs that Tailwind `dark:` had left on the OS preference; country switches are 24px targets with `aria-current`; the phone menu exposes expanded state and closes on Escape. The author link is https://sergushkin.dev.
+- Cost guard in CI refuses middleware, proxy, `force-dynamic`, and image optimisation that is not turned off.
 
 The live demo is [https://battery-because.pages.dev](https://battery-because.pages.dev). The previous deployment at [https://battery-because.vercel.app](https://battery-because.vercel.app) stays up for now.
 

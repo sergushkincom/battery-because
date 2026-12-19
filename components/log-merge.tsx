@@ -127,7 +127,7 @@ export function LogMerge({
         })}
       </ol>
       {limit < rows.length && (
-        <button className="justify-self-start link" onClick={() => setLimit((value) => value + 40)}>
+        <button type="button" className="justify-self-start link" onClick={() => setLimit((value) => value + 40)}>
           Show more
         </button>
       )}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Menu, Moon, PanelLeftClose, PanelLeftOpen, RotateCcw, Sun, X, Zap } from "lucide-react";
 import { CommandMenu, type CommandItem } from "@/components/command-menu";
 import { IconReplay } from "@/components/icon-replay";
@@ -58,6 +58,8 @@ export function Shell({
   const { overlay, reset } = useDemo();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const [now, setNow] = useState(DEMO_NOW);
   const role = live.role;
   const portfolio = live.portfolio;
@@ -70,6 +72,23 @@ export function Shell({
     const id = window.setInterval(() => setNow(new Date(base + (Date.now() - origin)).toISOString()), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    closeButton.current?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  function closeMenu() {
+    setOpen(false);
+    menuButton.current?.focus();
+  }
 
   const pending = Math.max(0, pendingSeed - (overlay.approvals["apr-puglia-cycles"] ? 1 : 0));
 
@@ -142,6 +161,7 @@ export function Shell({
       </a>
       <div className="flex min-h-0 flex-1">
         <aside
+          id="app-nav"
           className={cn(
             "dark fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col overflow-y-auto border-r border-border bg-sidebar text-foreground transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] md:sticky md:top-0 md:z-30 md:h-full",
             collapsed ? "md:w-[60px]" : "md:w-[228px]",
@@ -154,8 +174,14 @@ export function Shell({
               <Zap size={16} />
             </span>
             <span className={cn("text-[15px] font-semibold tracking-[-0.01em]", collapsed && "md:hidden")}>Because</span>
-            <button className="ml-auto flex size-8 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-muted hover:text-foreground md:hidden" aria-label="Close menu" onClick={() => setOpen(false)}>
-              <X size={16} />
+            <button
+              ref={closeButton}
+              type="button"
+              className="ml-auto flex size-8 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-muted hover:text-foreground md:hidden"
+              aria-label="Close menu"
+              onClick={closeMenu}
+            >
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
           <nav className="flex flex-col gap-0.5 px-2 pt-1" aria-label="Primary">
@@ -200,27 +226,36 @@ export function Shell({
 
           <div className={cn("mt-auto border-t border-border px-3 py-3 text-[12px] text-muted-foreground", collapsed && "md:hidden")}>
             <p>Synthetic demo · Europe/Berlin</p>
-            <button className="mt-1.5 inline-flex items-center gap-1.5 rounded-[6px] py-0.5 text-foreground hover:text-primary" onClick={reset}>
+            <button type="button" className="mt-1.5 inline-flex items-center gap-1.5 rounded-[6px] py-0.5 text-foreground hover:text-primary" onClick={reset}>
               <RotateCcw size={13} aria-hidden="true" /> Reset demo
             </button>
           </div>
           <div className={cn("hidden border-t border-border p-2 md:block", collapsed && "md:flex md:justify-center")}>
             <button
+              type="button"
               className="flex h-8 items-center gap-2 rounded-[6px] px-2 text-muted-foreground hover:bg-muted hover:text-foreground"
               aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
               title={collapsed ? "Expand navigation" : "Collapse navigation"}
               onClick={() => setCollapsed((v) => !v)}
             >
-              {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+              {collapsed ? <PanelLeftOpen size={16} aria-hidden="true" /> : <PanelLeftClose size={16} aria-hidden="true" />}
               {!collapsed && <span className="text-[12px]">Collapse</span>}
             </button>
           </div>
         </aside>
-        {open && <button className="fixed inset-0 z-40 bg-black/40 md:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />}
+        {open && <button type="button" className="fixed inset-0 z-40 bg-black/40 md:hidden" aria-label="Close menu" onClick={closeMenu} />}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <header id="topbar" className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 md:px-6">
-            <button className="flex size-8 shrink-0 items-center justify-center rounded-[6px] border border-border-strong text-foreground hover:bg-muted md:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
-              <Menu size={16} />
+            <button
+              ref={menuButton}
+              type="button"
+              className="flex size-8 shrink-0 items-center justify-center rounded-[6px] border border-border-strong text-foreground hover:bg-muted md:hidden"
+              aria-label="Open menu"
+              aria-expanded={open}
+              aria-controls="app-nav"
+              onClick={() => setOpen(true)}
+            >
+              <Menu size={16} aria-hidden="true" />
             </button>
             <label className="sr-only" htmlFor="portfolio">
               Portfolio
@@ -268,7 +303,7 @@ export function Shell({
               <Link
                 href={href(path, { loc: loc === "de-DE" ? "en-GB" : "de-DE" })}
                 className="num hidden h-8 w-9 items-center justify-center rounded-[6px] text-[12px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex"
-                aria-label={loc === "de-DE" ? "Numbers in German format. Switch to English" : "Numbers in English format. Switch to German"}
+                aria-label={loc === "de-DE" ? "DE. Numbers in German format. Switch to English" : "EN. Numbers in English format. Switch to German"}
                 title="Number format"
               >
                 {loc === "de-DE" ? "DE" : "EN"}
@@ -302,6 +337,7 @@ function ThemeButton() {
   );
   return (
     <button
+      type="button"
       className="flex size-8 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-muted hover:text-foreground"
       aria-pressed={dark}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
@@ -312,7 +348,7 @@ function ThemeButton() {
         localStorage.setItem("because-theme", next ? "dark" : "light");
       }}
     >
-      {dark ? <Sun size={16} /> : <Moon size={16} />}
+      {dark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
     </button>
   );
 }

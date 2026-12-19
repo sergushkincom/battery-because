@@ -5,6 +5,7 @@ import { resolvedDate } from "@/lib/page-model";
 import type { ViewQuery } from "@/lib/query";
 import { COUNTRIES, addDays, formatClock, offsetHours, slotIso } from "@/lib/time";
 import type { Country } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 
 export function MarketsScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
@@ -26,13 +27,21 @@ export function MarketsScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
         <h1 className="page-title">Markets</h1>
         <p className="text-muted-foreground">Day-ahead and intraday for one country, on the 15-minute clock. Prices are synthetic.</p>
       </header>
-      <div className="flex flex-wrap gap-2">
+      <nav className="flex flex-wrap gap-1" aria-label="Country">
         {COUNTRIES.map((code) => (
-          <Link key={code} href={`?role=${q.role}&portfolio=${q.portfolio}&period=${q.period}&loc=${q.locale}&date=${date}&asset=${code}`} className={code === country ? "font-medium text-primary" : ""}>
+          <Link
+            key={code}
+            href={`?role=${q.role}&portfolio=${q.portfolio}&period=${q.period}&loc=${q.locale}&date=${date}&asset=${code}`}
+            aria-current={code === country ? "page" : undefined}
+            className={cn(
+              "inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] px-2",
+              code === country ? "bg-primary-soft font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
             {code}
           </Link>
         ))}
-      </div>
+      </nav>
       <p className="text-[12px] text-muted-foreground">{date === "2026-11-19" ? "Data delayed — last telemetry 14:05" : "Settled prices for this demo day."}</p>
       <article className="card p-5">
         <h2 className="section-title mb-3">{country} prices · {date}</h2>

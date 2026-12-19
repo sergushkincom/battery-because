@@ -68,13 +68,13 @@ export function CommandMenu({ items }: { items: CommandItem[] }) {
       <button
         type="button"
         onClick={open}
-        className="flex h-8 min-w-0 items-center gap-2 rounded-[6px] border border-border bg-muted px-2 text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground lg:w-56 lg:px-3 2xl:w-72"
-        aria-label="Search pages, assets and reports"
+        className="flex h-8 min-w-0 items-center gap-2 rounded-[6px] border border-border-strong bg-muted px-2 text-muted-foreground transition-colors hover:text-foreground lg:w-56 lg:px-3 2xl:w-72"
+        aria-label="Search pages, assets, reports"
         aria-keyshortcuts="Meta+K Control+K"
       >
         <Search size={16} aria-hidden="true" />
         <span className="hidden truncate lg:inline">Search pages, assets, reports</span>
-        <kbd suppressHydrationWarning className="num ml-auto hidden rounded-[4px] border border-border-strong px-1 text-[11px] leading-4 lg:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
+        <kbd suppressHydrationWarning aria-hidden="true" className="num ml-auto hidden whitespace-nowrap rounded-[4px] border border-border-strong px-1 text-[11px] leading-4 lg:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
       <dialog
         ref={dialog}
@@ -101,16 +101,22 @@ export function CommandMenu({ items }: { items: CommandItem[] }) {
               event.preventDefault();
             }}
             placeholder="Go to a page, an asset or a report"
-            className="h-full min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
+            aria-label="Search pages, assets, reports"
+            className="h-full min-w-0 flex-1 bg-transparent text-[14px] placeholder:text-muted-foreground"
             role="combobox"
             aria-expanded="true"
+            aria-autocomplete="list"
             aria-controls="command-results"
             aria-activedescendant={results[index] ? `cmd-${results[index].id}` : undefined}
           />
           <kbd className="num rounded-[4px] border border-border-strong px-1 text-[11px] leading-4 text-muted-foreground">Esc</kbd>
         </div>
         <ul id="command-results" role="listbox" aria-label="Results" className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
-          {results.length === 0 && <li className="px-2 py-6 text-center text-muted-foreground">Nothing matches “{query}”.</li>}
+          {results.length === 0 && (
+            <li role="presentation" className="px-2 py-6 text-center text-muted-foreground">
+              Nothing matches “{query}”.
+            </li>
+          )}
           {groups.map((group) => {
             const rows = results.filter((item) => item.group === group);
             if (!rows.length) return null;

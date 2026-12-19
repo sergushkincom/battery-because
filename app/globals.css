@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The console theme is a class on <html>, not the OS preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Because — design tokens ("Volt").
  * Three semantic layers: background (background, surface, card, muted), text (foreground, muted-foreground) and border.
@@ -16,7 +19,7 @@
   --muted-strong: #e7e4f0;
   --muted-foreground: #5c5772;
   --border: #e4e1ee;
-  --border-strong: #cdc8dd;
+  --border-strong: #847ea0;
   --ring: #7a55f0;
   --primary: #5a2be0;
   --primary-hover: #4a1fc4;
@@ -27,6 +30,7 @@
   --accent-foreground: #ffffff;
   --accent-soft: #fff1e8;
   --destructive: #c4231b;
+  --destructive-foreground: #ffffff;
   --charge: #0e7490;
   --discharge: #c2410c;
   --price-up: #0f7a3f;
@@ -60,7 +64,7 @@
   --muted-strong: #2a2438;
   --muted-foreground: #a6a0bd;
   --border: #2a2439;
-  --border-strong: #3c3452;
+  --border-strong: #6e6494;
   --ring: #b29bff;
   --primary: #a68bff;
   --primary-hover: #baa5ff;
@@ -71,6 +75,7 @@
   --accent-foreground: #1a0c04;
   --accent-soft: #2e1a10;
   --destructive: #ff7a6e;
+  --destructive-foreground: #1a0806;
   --charge: #2cc1d6;
   --discharge: #ff8a4c;
   --price-up: #4ade80;
@@ -110,6 +115,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-charge: var(--charge);
   --color-discharge: var(--discharge);
   --color-up: var(--price-up);
@@ -330,10 +336,8 @@ body {
 
   .link {
     color: var(--primary);
-    text-underline-offset: 3px;
-  }
-  .link:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* AI mark: 16px stamp, 24px hit target. The popover is placed before it is shown. */
@@ -610,6 +614,10 @@ body {
 .command-menu::backdrop {
   background: rgb(9 7 14 / 0.4);
 }
+.command-menu input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -3px 0 var(--ring);
+}
 @media (prefers-reduced-motion: no-preference) {
   .command-menu[open] {
     animation: fade-up 160ms var(--ease-out) both;
@@ -669,6 +677,18 @@ body {
 }
 .report-link:focus-visible {
   outline: none;
+}
+.daily-chart:focus-visible {
+  outline: var(--ring-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.heatmap-strong {
+  background: var(--price-up);
+  color: #ffffff;
+}
+.dark .heatmap-strong {
+  background: color-mix(in srgb, var(--price-up) 75%, transparent);
+  color: #06180d;
 }
 .report-row:has(.report-link:focus-visible) {
   outline: var(--ring-width) solid var(--ring);
