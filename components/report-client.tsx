@@ -105,7 +105,7 @@ export function DailyChart({
         )}
       </div>
       <div
-        className="daily-chart relative mt-2 h-40 outline-none"
+        className="daily-chart relative mt-2 h-40"
         role="img"
         tabIndex={0}
         aria-label={`Revenue per day against plan, ${n} days. Use the arrow keys to read one day.`}

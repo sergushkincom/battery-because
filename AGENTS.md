@@ -23,6 +23,7 @@ npm run test
 npm run check:names
 npm run build
 npm run check:static
+npm run check:cost
 npm run test:e2e
 ```
 

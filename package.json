@@ -15,6 +15,7 @@
     "prebuild": "tsx scripts/write-book.ts",
     "start": "node scripts/serve-out.mjs",
     "check:static": "node scripts/check-static-export.mjs",
+    "check:cost": "node scripts/check-cost-guard.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

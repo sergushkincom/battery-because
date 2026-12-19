@@ -10,7 +10,7 @@ const button = cva(
         accent: "border-accent bg-accent text-accent-foreground shadow-[0_1px_2px_rgb(16_24_40/0.12)] hover:border-accent-hover hover:bg-accent-hover",
         ghost: "border-transparent bg-transparent text-foreground hover:bg-muted",
         outline: "border-border-strong bg-surface text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.04)] hover:bg-muted",
-        destructive: "border-destructive bg-destructive text-white hover:opacity-90 dark:text-[#1a0806]",
+        destructive: "border-destructive bg-destructive text-destructive-foreground hover:opacity-90",
       },
       size: {
         sm: "h-7 px-2.5 text-[12px]",

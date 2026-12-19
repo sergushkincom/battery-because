@@ -130,14 +130,20 @@ function Lane({
   const maxWind = Math.max(1, ...weather.map((item) => Math.max(item.windActMw, item.windFcMw)));
   return (
     <div className="grid gap-2 text-[11px] text-muted-foreground">
-      <LaneRow label="Reserved">
+      <LaneRow
+        label="Reserved"
+        summary={`${intervals.filter((interval) => interval.reservedKw.afrrPos + interval.reservedKw.afrrNeg + interval.reservedKw.fcr > 0).length} quarter-hours with a reserve`}
+      >
         {intervals.map((interval) => {
           const kw = interval.reservedKw.afrrPos + interval.reservedKw.afrrNeg + interval.reservedKw.fcr;
           const title = kw ? `Reserved ${Math.round(kw / 1000)} MW` : "No reserve";
           return <i key={interval.ts} title={title} className="h-3 flex-1" style={{ background: kw ? "var(--series-cap)" : "var(--muted)", opacity: kw ? 0.3 + Math.min(kw / 20000, 0.7) : 1 }} />;
         })}
       </LaneRow>
-      <LaneRow label="Available">
+      <LaneRow
+        label="Available"
+        summary={`${intervals.filter((interval) => interval.outageReason).length} quarter-hours offline`}
+      >
         {intervals.map((interval) => (
           <i
             key={interval.ts}
@@ -150,7 +156,7 @@ function Lane({
           />
         ))}
       </LaneRow>
-      <LaneRow label="Wind">
+      <LaneRow label="Wind" summary={`Wind through the day, peak ${Math.round(maxWind)} MW`}>
         {weather.map((item) => (
           <i key={item.ts} title={`${formatClock(item.ts, timeZone)} wind ${Math.round(item.windActMw)} MW actual, ${Math.round(item.windFcMw)} forecast`} className="h-3 flex-1 bg-charge" style={{ opacity: 0.25 + (item.windActMw / maxWind) * 0.75 }} />
         ))}
@@ -159,11 +165,13 @@ function Lane({
   );
 }
 
-function LaneRow({ label, children }: { label: string; children: React.ReactNode }) {
+function LaneRow({ label, summary, children }: { label: string; summary: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2">
       <span className="w-16 shrink-0">{label}</span>
-      <div className="flex min-w-0 flex-1 gap-px">{children}</div>
+      <div className="flex min-w-0 flex-1 gap-px" role="img" aria-label={`${label}. ${summary}`}>
+        {children}
+      </div>
     </div>
   );
 }

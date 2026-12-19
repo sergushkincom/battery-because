@@ -8,7 +8,7 @@ export function QuestionBox({ action, hidden }: { action: string; hidden: Record
         Question
       </label>
       <input id="q" name="q" placeholder="Why was Tuesday low?" className="field min-w-0 flex-1 sm:min-w-[240px]" />
-      <button className="h-8 rounded-[4px] border border-primary bg-primary px-3 text-primary-foreground" type="submit">
+      <button className="h-8 rounded-[6px] border border-primary bg-primary px-3 text-primary-foreground" type="submit">
         Ask
       </button>
     </form>

@@ -146,6 +146,21 @@ test("skip link is the first tab stop", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 });
 
+test("search and number-format names include the visible label", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Search pages, assets, reports" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /EN\. Numbers in English format/ })).toBeVisible();
+});
+
+test("markets country links are named and large enough to tap", async ({ page }) => {
+  await page.goto("/markets");
+  const germany = page.getByRole("navigation", { name: "Country" }).getByRole("link", { name: "DE" });
+  await expect(germany).toHaveAttribute("aria-current", "page");
+  const box = await germany.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(24);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
+});
+
 test("footer links the readme, the repository, and the author on every role", async ({ page }) => {
   const paths = ["/?role=owner&portfolio=kestrel&period=7d&loc=en-GB", "/assets?role=stadtwerk&portfolio=elbe", "/ops?role=operator"];
   for (const path of paths) {
@@ -160,7 +175,7 @@ test("footer links the readme, the repository, and the author on every role", as
     await expect(footer.getByText("MIT licensed · Design prototype")).toBeVisible();
     await expect(github).toHaveAttribute("href", "https://github.com/sergushkincom/battery-because");
     await expect(readme).toHaveAttribute("href", "https://github.com/sergushkincom/battery-because#readme");
-    await expect(author).toHaveAttribute("href", "https://sergushkin.com");
+    await expect(author).toHaveAttribute("href", "https://sergushkin.dev");
     for (const link of [github, readme, author]) {
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", "noreferrer");
