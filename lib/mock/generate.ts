@@ -20,7 +20,6 @@ import {
   DEMO_NOW,
   DEMO_TODAY,
   FORECAST_END,
-  MAINTENANCE_START,
   WINDOW_START,
   addDays,
   eachDate,
@@ -464,7 +463,7 @@ export function generate(): Dataset {
         });
       }
       intervals.push(...actual.intervals);
-      if (date >= MAINTENANCE_START) forecastIntervals.push(...forecast.intervals);
+      forecastIntervals.push(...forecast.intervals);
       daily.push(
         metricsToDaily(asset.id, date, actual.metrics, {
           forecastCents: forecast.metrics.totalCents,

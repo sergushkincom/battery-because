@@ -7,11 +7,13 @@ import {
   ComposedChart,
   Legend,
   Line,
+  Rectangle,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
+  type BarShapeProps,
 } from "recharts";
 import {
   BRIDGE_BAR_MS,
@@ -80,6 +82,27 @@ export interface TimelinePoint {
   soc: number | null;
   story: string;
   powerKw: number;
+  match: boolean;
+}
+
+const DIM_OPACITY = 0.22;
+
+function DispatchBar(props: BarShapeProps) {
+  const point = props.payload as TimelinePoint | undefined;
+  const dim = point ? !point.match : false;
+  if (!props.height) return null;
+  return (
+    <Rectangle
+      x={props.x}
+      y={props.y}
+      width={props.width}
+      height={props.height}
+      fill={props.fill}
+      fillOpacity={dim ? DIM_OPACITY : 1}
+      className="dispatch-bar"
+      radius={props.radius}
+    />
+  );
 }
 
 export function DispatchTimeline({
@@ -130,6 +153,8 @@ export function DispatchTimeline({
               name="Charge MW"
               fill="var(--charge)"
               maxBarSize={8}
+              shape={DispatchBar}
+              isAnimationActive="auto"
               onClick={(row) => {
                 const point = row as unknown as TimelinePoint;
                 if (point.ts) onSelect(point.ts);
@@ -141,6 +166,8 @@ export function DispatchTimeline({
               name="Discharge MW"
               fill="var(--discharge)"
               maxBarSize={8}
+              shape={DispatchBar}
+              isAnimationActive="auto"
               onClick={(row) => {
                 const point = row as unknown as TimelinePoint;
                 if (point.ts) onSelect(point.ts);

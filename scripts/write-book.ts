@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { getDataset } from "../lib/mock/generate";
-import { COUNTRIES, DEMO_TODAY, addDays, offsetHours, slotIso } from "../lib/time";
+import { COUNTRIES, DEMO_TODAY, MAINTENANCE_START, addDays, offsetHours, slotIso } from "../lib/time";
 
 const ds = getDataset();
+const forecastKeepFrom = COUNTRIES.map((country) => slotIso(MAINTENANCE_START, 0, offsetHours(country, MAINTENANCE_START))).sort()[0];
 const slim = {
   ...ds,
   intervals: [],
@@ -10,6 +11,8 @@ const slim = {
   weather: [],
   capacity: [],
   decisions: [],
+  // Control prices a maintenance window from these slots. Earlier forecast days live on the asset-day files.
+  forecastIntervals: ds.forecastIntervals.filter((row) => row.ts >= forecastKeepFrom),
 };
 
 mkdirSync("public", { recursive: true });
@@ -29,7 +32,7 @@ for (const asset of ds.assets) {
       `${dir}/${date}.json`,
       JSON.stringify({
         intervals: historical ? ds.intervals.filter((row) => row.assetId === asset.id && row.ts >= start && row.ts < end) : [],
-        forecastIntervals: historical ? [] : ds.forecastIntervals.filter((row) => row.assetId === asset.id && row.ts >= start && row.ts < end),
+        forecastIntervals: ds.forecastIntervals.filter((row) => row.assetId === asset.id && row.ts >= start && row.ts < end),
         prices: ds.prices.filter((row) => row.country === asset.country && row.ts >= start && row.ts < end),
         weather: ds.weather.filter((row) => row.country === asset.country && row.ts >= start && row.ts < end),
         decisions: ds.decisions.filter((row) => row.assetId === asset.id && row.ts < end && row.endTs >= start),
