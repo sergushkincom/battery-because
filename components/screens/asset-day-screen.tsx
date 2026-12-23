@@ -25,6 +25,7 @@ export function AssetDayScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
   const end = slotIso(addDays(date, 1), 0, offsetHours(asset.country, addDays(date, 1)));
   const source = date > DEMO_TODAY ? ds.forecastIntervals : ds.intervals;
   const intervals = source.filter((row) => row.assetId === asset.id && row.ts >= start && row.ts < end);
+  const forecastIntervals = date > DEMO_TODAY ? [] : ds.forecastIntervals.filter((row) => row.assetId === asset.id && row.ts >= start && row.ts < end);
   const prices = ds.prices.filter((row) => row.country === asset.country && row.ts >= start && row.ts < end);
   const weather = ds.weather.filter((row) => row.country === asset.country && row.ts >= start && row.ts < end);
   const decisions = ds.decisions.filter((row) => row.assetId === asset.id && row.ts < end && row.endTs >= start);
@@ -173,6 +174,7 @@ export function AssetDayScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
           <h2 className="section-title mb-3">Dispatch</h2>
           <DayExplorer
             intervals={intervals}
+            forecastIntervals={forecastIntervals}
             prices={prices}
             weather={weather}
             decisions={decisions}

@@ -44,7 +44,7 @@ The owner hands the battery to an algorithm and gets a revenue number back. The 
 | Portfolio | `/` | Period revenue, versus plan, versus the market benchmark, and a one-line reason on each figure. Asset table with a named state, a compact vs-plan delta, search, and sortable columns. |
 | Assets | `/assets` | The same assets as a searchable, filterable grid, with footer totals. |
 | Markets | `/markets` | Day-ahead and intraday prices, plus capacity prices, for one country on the 15-minute clock. |
-| Asset day | `/assets/[id]` | What the battery did on one day: revenue calendar, 15-minute dispatch, state of charge, reserves, availability, weather, and the day story. |
+| Asset day | `/assets/[id]` | What the battery did on one day: revenue calendar, 15-minute dispatch with All / Charge / Discharge / Disagreement filters, state of charge, reserves, availability, weather, and the day story. Previous and Next step through the current filter. |
 | Why | `/assets/[id]/why` | Why revenue changed. A bridge that builds left to right, each bar tied to its driver, and plain-language sentences. Suggested questions only; there is no free chat. |
 | Control | `/assets/[id]/control` | Autonomy matrix, pending approvals, a maintenance window with its forecast impact, and time-boxed overrides. |
 | Audit log | `/log` and `/assets/[id]/log` | Chronological trace, filterable, exportable as CSV. |
@@ -136,6 +136,7 @@ Done:
 - The asset table marks the sorted column with `aria-sort` and a chevron. Search sits with the country and state filters, and Reset filters appears in the bar and in the empty state. Live rows show a compact vs-plan delta under revenue, such as −€80k on Lechfeld 1 over the last seven days.
 - Accessibility pass (Dec 2026): keyboard focus stays visible on the search field and the report day chart; body links are underlined; control borders meet 3:1; the class theme now drives the dark contrast pairs that Tailwind `dark:` had left on the OS preference; country switches are 24px targets with `aria-current`; the phone menu exposes expanded state and closes on Escape. The author link is https://sergushkin.dev.
 - Cost guard in CI refuses middleware, proxy, `force-dynamic`, and image optimisation that is not turned off.
+- Asset day dispatch: All / Charge / Discharge / Disagreement sits above the 24-hour chart. A filter keeps matching 15-minute bars and dims the rest. Disagreement is a quarter-hour whose settled action (charge, discharge, or hold) differed from the morning forecast. Previous and Next on the decision card step through the matching quarter-hours. Arrow keys do the same while focus is in the dispatch card. Reduced motion skips the dim transition.
 
 The live demo is [https://battery-because.pages.dev](https://battery-because.pages.dev). The previous deployment at [https://battery-because.vercel.app](https://battery-because.vercel.app) stays up for now.
 

@@ -1,8 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AiMark } from "@/components/ai-mark";
 import { DispatchTimeline, type TimelinePoint } from "@/components/charts";
+import { Button } from "@/components/ui/button";
+import {
+  DAY_FILTERS,
+  intervalMatches,
+  matchingTimestamps,
+  matchSummary,
+  stepTimestamp,
+  type DayFilter,
+} from "@/lib/day-filter";
 import { formatEUR, type Locale } from "@/lib/format";
 import { forecastFact, offerFact } from "@/lib/provenance";
 import { formatClock, formatStamp } from "@/lib/time";
@@ -11,6 +20,7 @@ import { slotStory } from "@/lib/story";
 
 export function DayExplorer({
   intervals,
+  forecastIntervals,
   prices,
   weather,
   decisions,
@@ -21,6 +31,7 @@ export function DayExplorer({
   whyLabel,
 }: {
   intervals: DispatchInterval[];
+  forecastIntervals: DispatchInterval[];
   prices: MarketPrice[];
   weather: WeatherDriver[];
   decisions: Decision[];
@@ -31,7 +42,17 @@ export function DayExplorer({
   whyLabel: string;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [filter, setFilter] = useState<DayFilter>("all");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const restoreFocus = useRef<"Previous interval" | "Next interval" | null>(null);
   const priceByTs = useMemo(() => new Map(prices.map((price) => [price.ts, price])), [prices]);
+  const forecastByTs = useMemo(() => new Map(forecastIntervals.map((interval) => [interval.ts, interval])), [forecastIntervals]);
+  const forecastAvailable = forecastIntervals.length > 0;
+  const matches = useMemo(
+    () => matchingTimestamps(filter, intervals, forecastByTs),
+    [filter, intervals, forecastByTs],
+  );
+  const matchSet = useMemo(() => new Set(matches), [matches]);
   const points: TimelinePoint[] = intervals.map((interval) => {
     const price = priceByTs.get(interval.ts);
     const hour = weather.find((item) => interval.ts >= item.ts && Date.parse(interval.ts) - Date.parse(item.ts) < 3_600_000) ?? null;
@@ -46,27 +67,124 @@ export function DayExplorer({
       soc: interval.quality === "delayed" ? null : Math.round(interval.socPct),
       story,
       powerKw: interval.powerKw,
+      match:
+        filter === "all" ||
+        (filter === "disagreement" && !forecastAvailable) ||
+        intervalMatches(filter, interval, forecastByTs.get(interval.ts)),
     };
   });
   const decision = decisions.find((item) => selected && selected >= item.ts && selected <= item.endTs) ?? decisions.find((item) => item.ts === selected);
+  const matchIndex = selected ? matches.indexOf(selected) : -1;
+  const canPrev = matches.length > 0 && (selected == null || matchIndex !== 0);
+  const canNext = matches.length > 0 && (selected == null || matchIndex !== matches.length - 1);
+
+  function step(direction: -1 | 1) {
+    restoreFocus.current = direction === 1 ? "Next interval" : "Previous interval";
+    setSelected((current) => stepTimestamp(matches, current, direction));
+  }
+
+  useEffect(() => {
+    const label = restoreFocus.current;
+    if (!label) return;
+    restoreFocus.current = null;
+    rootRef.current?.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)?.focus();
+  }, [selected]);
+
+  function chooseFilter(next: DayFilter) {
+    setFilter(next);
+    setSelected((current) => {
+      if (!current) return current;
+      const interval = intervals.find((item) => item.ts === current);
+      if (!interval) return null;
+      if (next === "disagreement" && !forecastAvailable) return current;
+      return intervalMatches(next, interval, forecastByTs.get(current)) ? current : null;
+    });
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const target = event.target as HTMLElement;
+    if (target.closest("input, textarea, select")) return;
+    event.preventDefault();
+    step(event.key === "ArrowRight" ? 1 : -1);
+  }
+
+  const stepper = (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button type="button" variant="outline" size="sm" onClick={() => step(-1)} disabled={!canPrev} aria-label="Previous interval">
+        Previous
+      </Button>
+      <Button type="button" variant="outline" size="sm" onClick={() => step(1)} disabled={!canNext} aria-label="Next interval">
+        Next
+      </Button>
+      <p className="num text-[12px] text-muted-foreground">
+        {selected && matchIndex >= 0 ? `${matchIndex + 1} of ${matches.length}` : matches.length ? `${matches.length} to step through` : "None to step through"}
+      </p>
+    </div>
+  );
 
   return (
-    <div className="grid gap-3">
+    <div ref={rootRef} className="grid gap-3" onKeyDown={onKeyDown}>
       {forecast && <p className="text-[12px] text-needs">Forecast — this day has not settled. The chart is the morning expectation, not a result.</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="segmented w-fit" role="group" aria-label="Dispatch filter">
+          {DAY_FILTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={filter === item.id}
+              onClick={() => chooseFilter(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-[12px] text-muted-foreground" aria-live="polite">
+          {matchSummary(filter, matches.length, forecastAvailable || filter !== "disagreement")}
+        </p>
+      </div>
       <DispatchTimeline points={points} onSelect={setSelected} selected={selected} />
-      {!selected && <p className="text-[12px] text-muted-foreground">Click anywhere on the chart to see what the battery did in that quarter-hour, and why.</p>}
-      <Lane intervals={intervals} weather={weather} timeZone={timeZone} />
+      {filter !== "all" && !(filter === "disagreement" && !forecastAvailable) && (
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+          <span className="w-16 shrink-0">Match</span>
+          <div className="flex min-w-0 flex-1 gap-px" role="img" aria-label={matchSummary(filter, matches.length, forecastAvailable || filter !== "disagreement")}>
+            {points.map((point) => (
+              <i
+                key={point.ts}
+                title={point.match ? `${point.label} matches` : `${point.label} outside this filter`}
+                className="h-2 flex-1"
+                style={{ background: point.match ? "var(--primary)" : "var(--muted)", opacity: point.match ? 1 : 0.55 }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      {!selected && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[12px] text-muted-foreground">Click anywhere on the chart to see what the battery did in that quarter-hour, and why. Previous and Next step through the current filter.</p>
+          {stepper}
+        </div>
+      )}
+      <Lane intervals={intervals} weather={weather} timeZone={timeZone} matchSet={filter === "all" ? null : matchSet} />
       {selected && !decision && (
         <aside className="appear rounded-[8px] border border-border bg-muted/50 px-4 py-3" aria-live="polite">
-          <p className="label">{points.find((p) => p.ts === selected)?.label}</p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="label">{points.find((p) => p.ts === selected)?.label}</p>
+            {stepper}
+          </div>
           <p className="mt-1">{points.find((p) => p.ts === selected)?.story}</p>
           <p className="mt-1 text-[12px] text-muted-foreground">No trade decision was logged in this quarter-hour.</p>
         </aside>
       )}
       {decision && (
         <aside className="card appear p-5" aria-live="polite">
-          <p className="label">Trade decision</p>
-          <h3 className="item-title">{decision.action === "hold" ? "Held" : decision.action === "charge" ? "Charged" : "Discharged"}</h3>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="label">Trade decision</p>
+              <h3 className="item-title">{decision.action === "hold" ? "Held" : decision.action === "charge" ? "Charged" : "Discharged"}</h3>
+            </div>
+            {stepper}
+          </div>
           <p className="mt-1">{decision.reason}</p>
           {decision.alternative && (
             <p className="mt-2 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">
@@ -122,12 +240,15 @@ function Lane({
   intervals,
   weather,
   timeZone,
+  matchSet,
 }: {
   intervals: DispatchInterval[];
   weather: WeatherDriver[];
   timeZone: string;
+  matchSet: Set<string> | null;
 }) {
   const maxWind = Math.max(1, ...weather.map((item) => Math.max(item.windActMw, item.windFcMw)));
+  const dim = (ts: string) => (matchSet && !matchSet.has(ts) ? 0.28 : 1);
   return (
     <div className="grid gap-2 text-[11px] text-muted-foreground">
       <LaneRow
@@ -137,7 +258,7 @@ function Lane({
         {intervals.map((interval) => {
           const kw = interval.reservedKw.afrrPos + interval.reservedKw.afrrNeg + interval.reservedKw.fcr;
           const title = kw ? `Reserved ${Math.round(kw / 1000)} MW` : "No reserve";
-          return <i key={interval.ts} title={title} className="h-3 flex-1" style={{ background: kw ? "var(--series-cap)" : "var(--muted)", opacity: kw ? 0.3 + Math.min(kw / 20000, 0.7) : 1 }} />;
+          return <i key={interval.ts} title={title} className="lane-cell h-3 flex-1" style={{ background: kw ? "var(--series-cap)" : "var(--muted)", opacity: (kw ? 0.3 + Math.min(kw / 20000, 0.7) : 1) * dim(interval.ts) }} />;
         })}
       </LaneRow>
       <LaneRow
@@ -148,10 +269,10 @@ function Lane({
           <i
             key={interval.ts}
             title={interval.outageReason ? interval.outageReason : `${Math.round(interval.availableKw / 1000)} MW`}
-            className="h-3 flex-1"
+            className="lane-cell h-3 flex-1"
             style={{
               background: interval.outageReason ? "repeating-linear-gradient(135deg, var(--idle), var(--idle) 2px, transparent 2px, transparent 4px)" : "var(--series-da)",
-              opacity: interval.availableKw > 0 ? 0.45 : 0.9,
+              opacity: (interval.availableKw > 0 ? 0.45 : 0.9) * dim(interval.ts),
             }}
           />
         ))}
