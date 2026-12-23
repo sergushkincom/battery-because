@@ -90,7 +90,7 @@ Dense B2B console. Not a marketing page.
 
 ## Stack, scripts, checks
 
-Next.js 16.4.6 (patched), TypeScript strict, Tailwind CSS, Recharts, Motion, react-pdf. Vitest for the book and the explainer. Playwright for smoke (screens, CSV, PDF, skip link). Cloudflare Pages at https://battery-because.pages.dev, static only, build command `npm run build`, output directory `out`. No env vars. The old https://battery-because.vercel.app deployment stays for now. No server code.
+Next.js 16.4.6 (patched), TypeScript strict, Tailwind CSS, Recharts, Motion, react-pdf. Vitest for the book and the explainer. Playwright for smoke (screens, CSV, PDF, skip link). Live at https://because.sergushkin.dev on Cloudflare Pages, static only, build command `npm run build`, output directory `out`. No env vars. The previous Pages and Vercel deployments stay for now. No server code.
 
 ```bash
 npm i
@@ -131,14 +131,14 @@ Done:
 - Maintenance start and end, and the pause-until override, use a 24-hour clock in the asset's zone. Europe/Berlin for the German assets. The stored instant is the same wall time as before. A US browser shows 17:30, not 5:30 PM. An end that is not after the start is rejected and is not written to the audit log. Reset demo still clears it.
 - Navigation and status icons play a short motion on hover, focus, and when that status changes. The needs-attention mark nudges once when it appears. Reduced motion keeps every icon still.
 - The console is prerendered. Role, portfolio, period, locale, date, audience and the other shareable fields are applied in the browser, so a visit reads a static file.
-- Static export on Cloudflare Pages. `npm run build` writes `out/`. No server runtime. The old Vercel URL stays up for now.
+- Static export on Cloudflare Pages. `npm run build` writes `out/`. No server runtime. The live demo is https://because.sergushkin.dev. The previous Pages and Vercel deployments stay up for now.
 - Machine-made figures carry a small AI mark: the plan, the morning forecast, a bid's expected range, a refused bid, the maintenance-window forecast, and the hindsight benchmark. Click or keyboard focus opens how that number was made: the inputs, when the demo book produced it, a named confidence, and a link to the Why view. Settled revenue, energy, availability, and market prices have no mark. Confidence is a named state (Firm, Partial, Forward, Morning book, Open, Closed, Refused, Hindsight, Decided).
 - The asset table marks the sorted column with `aria-sort` and a chevron. Search sits with the country and state filters, and Reset filters appears in the bar and in the empty state. Live rows show a compact vs-plan delta under revenue, such as −€80k on Lechfeld 1 over the last seven days.
 - Accessibility pass (Dec 2026): keyboard focus stays visible on the search field and the report day chart; body links are underlined; control borders meet 3:1; the class theme now drives the dark contrast pairs that Tailwind `dark:` had left on the OS preference; country switches are 24px targets with `aria-current`; the phone menu exposes expanded state and closes on Escape. The author link is https://sergushkin.dev.
 - Cost guard in CI refuses middleware, proxy, `force-dynamic`, and image optimisation that is not turned off.
 - Asset day dispatch: All / Charge / Discharge / Disagreement sits above the 24-hour chart. A filter keeps matching 15-minute bars and dims the rest. Disagreement is a quarter-hour whose settled action (charge, discharge, or hold) differed from the morning forecast. Previous and Next on the decision card step through the matching quarter-hours. Arrow keys do the same while focus is in the dispatch card. Reduced motion skips the dim transition.
 
-The live demo is [https://battery-because.pages.dev](https://battery-because.pages.dev). The previous deployment at [https://battery-because.vercel.app](https://battery-because.vercel.app) stays up for now.
+The live demo is [https://because.sergushkin.dev](https://because.sergushkin.dev). The previous Pages and Vercel deployments stay up for now.
 
 ## Known gaps / next ideas
 

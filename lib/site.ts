@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_ORIGIN = "https://battery-because.pages.dev";
+export const SITE_ORIGIN = "https://because.sergushkin.dev";
 
 const title = "Because — battery revenue, with the reason";
 const description = "A console for owners and operators of grid-scale batteries. Every number comes with a reason.";

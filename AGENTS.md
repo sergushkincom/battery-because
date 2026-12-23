@@ -12,7 +12,7 @@ Read [docs/PROJECT.md](docs/PROJECT.md) before changing this repo. It is the pas
 
 ## Hosting
 
-Cloudflare Pages at https://battery-because.pages.dev. Static only. Build command `npm run build`, output directory `out`. The old https://battery-because.vercel.app deployment stays for now. No server code: no API routes, no middleware, no server actions, no Pages Functions.
+Live at https://because.sergushkin.dev on Cloudflare Pages. Static only. Build command `npm run build`, output directory `out`. The previous Pages and Vercel deployments stay for now. No server code: no API routes, no middleware, no server actions, no Pages Functions.
 
 ## Checks
 

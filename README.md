@@ -1,10 +1,10 @@
 # Because
 
+Live demo: [https://because.sergushkin.dev](https://because.sergushkin.dev)
+
 > See why your battery earned what it earned.
 
 ![Portfolio overview: revenue, the reason, and each asset against plan](docs/screenshots/portfolio.png)
-
-Live demo: [https://battery-because.pages.dev](https://battery-because.pages.dev)
 
 Because is a console for owners and operators of grid-scale batteries in Europe. An algorithm trades the asset across day-ahead, intraday and balancing markets. The screen shows the state and the reason, not a bare number.
 
