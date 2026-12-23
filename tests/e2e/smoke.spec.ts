@@ -101,6 +101,23 @@ test("reduced motion shows the finished portfolio figures", async ({ page }) => 
   await expect(page.locator("[data-kpi='revenue'] .kpi-reason")).toHaveCSS("opacity", "1");
 });
 
+test("a phone shows the whole reason on every portfolio figure", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const portfolio of ["kestrel", "elbe"]) {
+    for (const loc of ["en-GB", "de-DE"]) {
+      await page.goto(`/?role=owner&portfolio=${portfolio}&period=7d&loc=${loc}`);
+      const reasons = page.locator("[data-kpi] .kpi-reason");
+      await expect(reasons).toHaveCount(5);
+      await expect(page.locator("[data-kpi='revenue'] .kpi-reason")).toHaveAttribute("data-state", "ready");
+      const cut = await reasons.evaluateAll((items) =>
+        items.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+      );
+      expect(cut).toEqual([]);
+    }
+  }
+});
+
 test("portfolio figures count up from zero, then the reason slides in", async ({ page }) => {
   const book = bookFigures();
   await page.emulateMedia({ reducedMotion: "no-preference" });
