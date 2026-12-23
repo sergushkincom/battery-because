@@ -143,7 +143,7 @@ export function KpiCard(props: Props) {
       </p>
       {source ? <div className="mt-1 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">{source}</div> : null}
       <p
-        className="kpi-reason mt-2 line-clamp-2 border-t border-border pt-2 text-[12px] leading-[18px] text-muted-foreground md:mt-3 md:line-clamp-3 md:pt-3"
+        className="kpi-reason mt-2 border-t border-border pt-2 text-[12px] leading-[18px] text-muted-foreground md:mt-3 md:line-clamp-3 md:pt-3"
         data-state={phase}
         suppressHydrationWarning
       >
