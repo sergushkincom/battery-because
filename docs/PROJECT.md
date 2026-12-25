@@ -137,6 +137,7 @@ Done:
 - Accessibility pass (Dec 2026): keyboard focus stays visible on the search field and the report day chart; body links are underlined; control borders meet 3:1; the class theme now drives the dark contrast pairs that Tailwind `dark:` had left on the OS preference; country switches are 24px targets with `aria-current`; the phone menu exposes expanded state and closes on Escape. The author link is https://sergushkin.dev.
 - Cost guard in CI refuses middleware, proxy, `force-dynamic`, and image optimisation that is not turned off.
 - Asset day dispatch: All / Charge / Discharge / Disagreement sits above the 24-hour chart. A filter keeps matching 15-minute bars and dims the rest. Disagreement is a quarter-hour whose settled action (charge, discharge, or hold) differed from the morning forecast. Previous and Next on the decision card step through the matching quarter-hours. Arrow keys do the same while focus is in the dispatch card. Reduced motion skips the dim transition.
+- Table headers, asset links, Show data and the footer links have a tap area of at least 24px. They look the same.
 
 The live demo is [https://because.sergushkin.dev](https://because.sergushkin.dev). The previous Pages and Vercel deployments stay up for now.
 

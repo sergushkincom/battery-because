@@ -143,7 +143,7 @@ export function AssetTable({ rows, locale }: { rows: AssetRow[]; locale: Locale 
               return (
                 <tr key={row.id}>
                   <td>
-                    <Link href={row.href} className="font-medium text-primary">
+                    <Link href={row.href} className="relative font-medium text-primary after:absolute after:-inset-x-2 after:-inset-y-2 after:content-['']">
                       {row.name}
                     </Link>
                   </td>
@@ -213,7 +213,7 @@ export function AssetTable({ rows, locale }: { rows: AssetRow[]; locale: Locale 
 function Th({ children, onClick, sort }: { children: React.ReactNode; onClick: () => void; sort: AriaSort }) {
   return (
     <th scope="col" aria-sort={sort}>
-      <button type="button" className="inline-flex items-center gap-1 font-semibold" onClick={onClick}>
+      <button type="button" className="relative inline-flex items-center gap-1 font-semibold after:absolute after:-inset-x-1 after:-inset-y-2 after:content-['']" onClick={onClick}>
         {children}
         {sort === "ascending" ? <ChevronUp size={12} aria-hidden="true" /> : null}
         {sort === "descending" ? <ChevronDown size={12} aria-hidden="true" /> : null}

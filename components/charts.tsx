@@ -39,7 +39,7 @@ export function ShowData({
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-2">
-      <button type="button" className="link text-[12px]" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="link relative text-[12px] after:absolute after:-inset-x-2 after:-inset-y-2 after:content-['']" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {open ? "Hide data" : "Show data"}
       </button>
       {open && (
