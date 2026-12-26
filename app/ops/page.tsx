@@ -4,7 +4,7 @@ import { BAKED_QUERY } from "@/lib/baked";
 import { getDataset } from "@/lib/mock/generate";
 import { pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta("/ops");
+export const metadata = pageMeta("/ops", "Attention");
 
 export default function OpsPage() {
   return (

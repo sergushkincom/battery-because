@@ -26,7 +26,6 @@ export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
-  title: "Because — battery revenue, with the reason",
   description: "A console for owners and operators of grid-scale batteries. Every number comes with a reason.",
   ...pageMeta("/"),
 };

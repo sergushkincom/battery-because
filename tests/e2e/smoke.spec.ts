@@ -32,6 +32,22 @@ test("main screens render with a reason near the numbers", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "That page is not in the book" })).toBeVisible();
 });
 
+test("each screen names itself in the page title", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Because — battery revenue, with the reason");
+  const seen = new Map<string, string>();
+  for (const { path } of routes) {
+    await page.goto(path);
+    const title = await page.title();
+    expect(seen.get(title), `${path} and ${seen.get(title)} share "${title}"`).toBeUndefined();
+    seen.set(title, path);
+  }
+  await page.goto("/assets/lechfeld-1/why");
+  await expect(page).toHaveTitle("Lechfeld 1: Why revenue changed · Because");
+  await page.goto("/assets");
+  await expect(page).toHaveTitle("Assets · Because");
+});
+
 test("audit log exports a csv", async ({ page }) => {
   await page.goto("/log");
   const download = page.waitForEvent("download");
