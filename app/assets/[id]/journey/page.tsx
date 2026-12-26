@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  return pageMeta(`/assets/${id}/journey`);
+  return pageMeta(`/assets/${id}/journey`, `${findAsset(getDataset(), id)?.name ?? id}: Go-live`);
 }
 
 export default async function JourneyPage({ params }: { params: Promise<{ id: string }> }) {

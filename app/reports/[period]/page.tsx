@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ period: string }> }): Promise<Metadata> {
   const { period } = await params;
-  return pageMeta(`/reports/${period}`);
+  return pageMeta(`/reports/${period}`, findReport(period)?.label);
 }
 
 export default async function ReportPeriodPage({ params }: { params: Promise<{ period: string }> }) {

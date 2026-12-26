@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  return pageMeta(`/assets/${id}/control`);
+  return pageMeta(`/assets/${id}/control`, `${findAsset(getDataset(), id)?.name ?? id}: Autonomy and control`);
 }
 
 export default async function ControlPage({ params }: { params: Promise<{ id: string }> }) {
