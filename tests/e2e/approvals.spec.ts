@@ -90,3 +90,12 @@ test("reduced motion shows the finished approval", async ({ page }) => {
   expect(Number.parseFloat(drawn.offset)).toBe(0);
   expect(drawn.animations).toBe(0);
 });
+
+test("one approve button, and the audit log says what it covers", async ({ page }) => {
+  await page.goto("/ops?role=operator");
+  await expect(page.getByRole("button", { name: /^Approve/ })).toHaveCount(1);
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.locator(".approval-status")).toHaveText("Approved by Mara Keller");
+  await page.goto("/log?role=operator");
+  await expect(page.getByText("Approved for this request only. The standing rule stays Needs approval.")).toBeVisible();
+});

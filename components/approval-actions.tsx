@@ -225,17 +225,6 @@ export function ApprovalActions({ item, role }: { item: ApprovalRequest; role: R
           >
             Approve
           </Button>
-          <Button
-            type="button"
-            variant="accent"
-            size="sm"
-            onClick={() => {
-              captureHeight();
-              demo.approve(target, ACTOR[role], role);
-            }}
-          >
-            Approve once
-          </Button>
           <Button type="button" variant="outline" size="sm" aria-expanded={open} aria-controls={`reject-${item.id}`} onClick={() => setOpen((value) => !value)}>
             Reject
           </Button>
