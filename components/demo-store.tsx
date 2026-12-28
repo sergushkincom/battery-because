@@ -146,7 +146,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
             actor: { type: actorType(role), name: actor },
             type: "approval",
             summary: `Approved: ${item.action}`,
-            reason: "Approved once. The standing rule stays Needs approval.",
+            reason: "Approved for this request only. The standing rule stays Needs approval.",
             state: "approved",
           },
           (current) => ({

@@ -98,7 +98,7 @@ The type is IBM Plex Sans for the interface and IBM Plex Mono for money, power a
 
 Electric violet is the action colour and the revenue series. Orange is attention: a decision waiting, an outage. Charge is teal and discharge is orange, and both are labelled, so the hues are not the only signal. Price up and price down are coloured and carry a plus or a minus. State of charge is a single line.
 
-The shell is a left nav and a 48px top bar: portfolio, period, the demo clock in Europe/Berlin, and a status that says "System running" or "Needs a decision (n)". A thin footer sits under the page and links to this README, the repository, and the author. Charts are Recharts through a thin wrapper, with a "Show data" table under each one. Approvals are an inbox: Approve, Approve once, Reject with a reason. The audit list is a trace of the same events.
+The shell is a left nav and a 48px top bar: portfolio, period, the demo clock in Europe/Berlin, and a status that says "System running" or "Needs a decision (n)". A thin footer sits under the page and links to this README, the repository, and the author. Charts are Recharts through a thin wrapper, with a "Show data" table under each one. Approvals are an inbox: Approve, or Reject with a reason. An approval covers that one request, and the audit log says so. The audit list is a trace of the same events.
 
 ## How the data works
 
