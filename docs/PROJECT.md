@@ -139,6 +139,7 @@ Done:
 - Cost guard in CI refuses middleware, proxy, `force-dynamic`, and image optimisation that is not turned off.
 - Asset day dispatch: All / Charge / Discharge / Disagreement sits above the 24-hour chart. A filter keeps matching 15-minute bars and dims the rest. Disagreement is a quarter-hour whose settled action (charge, discharge, or hold) differed from the morning forecast. Previous and Next on the decision card step through the matching quarter-hours. Arrow keys do the same while focus is in the dispatch card. Reduced motion skips the dim transition.
 - Table headers, asset links, Show data and the footer links have a tap area of at least 24px. They look the same.
+- The top bar fits at every width. The role switcher used to run off the right edge at 768 to 941px, 1024 to 1131px and 1280 to 1416px. The clock now shows from 1440px and the wide search field from 1180px. On a tablet (768 to 1023px) the period and the number format sit in the sidebar.
 - Every screen has its own page title, such as "Assets · Because" or "Lechfeld 1: Why revenue changed · Because". The portfolio keeps the product title.
 
 The live demo is [https://because.sergushkin.dev](https://because.sergushkin.dev). The previous Pages and Vercel deployments stay up for now.
