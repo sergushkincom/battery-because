@@ -240,3 +240,22 @@ test("footer links the readme, the repository, and the author on every role", as
   const outline = await footer.getByRole("link", { name: "README" }).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe("none");
 });
+
+test("the top bar fits, with the role switcher in view, from tablet to desktop", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [768, 1023, 1024, 1179, 1180, 1279, 1280, 1366, 1439, 1440, 1536]) {
+    await page.setViewportSize({ width, height: 800 });
+    const role = page.locator("#role");
+    await expect(role).toBeVisible();
+    const fit = await page.locator("#topbar").evaluate((bar) => ({
+      overflow: bar.scrollWidth - bar.clientWidth,
+      roleRight: bar.querySelector("#role")!.getBoundingClientRect().right,
+    }));
+    expect(fit.overflow, `overflow at ${width}px`).toBe(0);
+    expect(fit.roleRight, `role switcher at ${width}px`).toBeLessThanOrEqual(width);
+  }
+  await page.setViewportSize({ width: 768, height: 800 });
+  const nav = (await page.locator("#app-nav").boundingBox())!;
+  const last = (await page.locator("#app-nav").getByRole("link", { name: "Window" }).boundingBox())!;
+  expect(last.x + last.width).toBeLessThanOrEqual(nav.x + nav.width);
+});

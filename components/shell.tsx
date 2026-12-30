@@ -211,14 +211,16 @@ export function Shell({
             })}
           </nav>
 
-          {/* Mobile only: the header controls that don't fit on a phone. */}
-          <div className="mt-4 grid gap-3 border-t border-border px-3 pt-4 md:hidden">
+          {/* The header controls that don't fit: all of them on a phone, period and number format on a tablet. */}
+          <div className={cn("mt-4 grid gap-3 border-t border-border px-3 pt-4 lg:hidden", collapsed && "md:hidden")}>
             <p className="label">Period</p>
-            <div className="segmented w-fit" role="group" aria-label="Period">
+            <div className="segmented w-full [&>a]:flex-1 [&>a]:justify-center [&>a]:px-1 [&>a]:text-center [&>a]:text-[12px]" role="group" aria-label="Period">
               {periodLinks}
             </div>
-            <p className="label">Role</p>
-            {roleSelect("role-mobile")}
+            <div className="grid gap-3 md:hidden">
+              <p className="label">Role</p>
+              {roleSelect("role-mobile")}
+            </div>
             <Link href={href(path, { loc: loc === "de-DE" ? "en-GB" : "de-DE" })} className="link w-fit text-[12px]">
               Numbers: {loc === "de-DE" ? "German format" : "English format"}
             </Link>
@@ -274,12 +276,12 @@ export function Shell({
                 </option>
               ))}
             </select>
-            <div className="segmented hidden shrink-0 md:inline-flex" role="group" aria-label="Period">
+            <div className="segmented hidden shrink-0 lg:inline-flex" role="group" aria-label="Period">
               {periodLinks}
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-2">
               <CommandMenu items={commands} />
-              <p className="num hidden whitespace-nowrap pr-1 text-[12px] text-muted-foreground xl:block">
+              <p className="num hidden whitespace-nowrap pr-1 text-[12px] text-muted-foreground min-[1440px]:block">
                 <time dateTime={now}>{clock}</time>
                 <span className="ml-1.5">Berlin</span>
               </p>
@@ -302,7 +304,7 @@ export function Shell({
               </Link>
               <Link
                 href={href(path, { loc: loc === "de-DE" ? "en-GB" : "de-DE" })}
-                className="num hidden h-8 w-9 items-center justify-center rounded-[6px] text-[12px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex"
+                className="num hidden h-8 w-9 items-center justify-center rounded-[6px] text-[12px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex md:hidden lg:inline-flex"
                 aria-label={loc === "de-DE" ? "DE. Numbers in German format. Switch to English" : "EN. Numbers in English format. Switch to German"}
                 title="Number format"
               >
