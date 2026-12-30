@@ -4,7 +4,7 @@ import { AiMark } from "@/components/ai-mark";
 import { AssetTabs } from "@/components/asset-tabs";
 import { notFound } from "next/navigation";
 import { RevenueHeatmap, WaterfallChart } from "@/components/charts";
-import { DayExplorer } from "@/components/day-explorer";
+import { DayStage } from "@/components/day-stage";
 import { markForPlan } from "@/components/motion-icons";
 import { StateChip, toneForPlan, toneForPosition } from "@/components/state-chip";
 import { marketPosition } from "@/lib/explain";
@@ -169,22 +169,23 @@ export function AssetDayScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
           <Mini label="Cycles" value={daily.cycles.toFixed(2)} extra={<span className="text-[12px] text-muted-foreground">{Math.round(daily.availabilityPct)}% available</span>} />
         </section>
       )}
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
-        <article className="card p-5">
-          <h2 className="section-title mb-3">Dispatch</h2>
-          <DayExplorer
-            intervals={intervals}
-            forecastIntervals={forecastIntervals}
-            prices={prices}
-            weather={weather}
-            decisions={decisions}
-            timeZone={asset.timezone}
-            locale={q.locale}
-            forecast={date > DEMO_TODAY}
-            whyHref={why.href}
-            whyLabel={why.label}
-          />
-        </article>
+      <DayStage
+        key={`${asset.id}:${date}`}
+        intervals={intervals}
+        forecastIntervals={forecastIntervals}
+        prices={prices}
+        weather={weather}
+        decisions={decisions}
+        timeZone={asset.timezone}
+        locale={q.locale}
+        forecast={date > DEMO_TODAY}
+        whyHref={why.href}
+        whyLabel={why.label}
+        energyKwh={asset.energyKwh}
+        socMinPct={asset.socMinPct}
+        socMaxPct={asset.socMaxPct}
+        trading={Boolean(daily?.trading)}
+      >
         <aside className="grid gap-3">
           <article className="card p-5">
             <h2 className="section-title">Day story</h2>
@@ -219,7 +220,7 @@ export function AssetDayScreen({ id, ds, q }: { id: string; ds: Dataset; q: View
             </article>
           )}
         </aside>
-      </div>
+      </DayStage>
       <p className="text-[11px] text-muted-foreground">Zone {asset.timezone}. Window starts {WINDOW_START}.</p>
     </div>
   );
