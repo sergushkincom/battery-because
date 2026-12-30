@@ -29,6 +29,9 @@ export function DayExplorer({
   forecast,
   whyHref,
   whyLabel,
+  selected,
+  playing = false,
+  onSelect,
 }: {
   intervals: DispatchInterval[];
   forecastIntervals: DispatchInterval[];
@@ -40,8 +43,10 @@ export function DayExplorer({
   forecast: boolean;
   whyHref: string;
   whyLabel: string;
+  selected: string | null;
+  playing?: boolean;
+  onSelect: (ts: string | null) => void;
 }) {
-  const [selected, setSelected] = useState<string | null>(null);
   const [filter, setFilter] = useState<DayFilter>("all");
   const rootRef = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef<"Previous interval" | "Next interval" | null>(null);
@@ -80,7 +85,7 @@ export function DayExplorer({
 
   function step(direction: -1 | 1) {
     restoreFocus.current = direction === 1 ? "Next interval" : "Previous interval";
-    setSelected((current) => stepTimestamp(matches, current, direction));
+    onSelect(stepTimestamp(matches, selected, direction));
   }
 
   useEffect(() => {
@@ -92,13 +97,14 @@ export function DayExplorer({
 
   function chooseFilter(next: DayFilter) {
     setFilter(next);
-    setSelected((current) => {
-      if (!current) return current;
-      const interval = intervals.find((item) => item.ts === current);
-      if (!interval) return null;
-      if (next === "disagreement" && !forecastAvailable) return current;
-      return intervalMatches(next, interval, forecastByTs.get(current)) ? current : null;
-    });
+    if (!selected) return;
+    const interval = intervals.find((item) => item.ts === selected);
+    if (!interval) {
+      onSelect(null);
+      return;
+    }
+    if (next === "disagreement" && !forecastAvailable) return;
+    if (!intervalMatches(next, interval, forecastByTs.get(selected))) onSelect(null);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -143,7 +149,7 @@ export function DayExplorer({
           {matchSummary(filter, matches.length, forecastAvailable || filter !== "disagreement")}
         </p>
       </div>
-      <DispatchTimeline points={points} onSelect={setSelected} selected={selected} />
+      <DispatchTimeline points={points} onSelect={onSelect} selected={selected} />
       {filter !== "all" && !(filter === "disagreement" && !forecastAvailable) && (
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
           <span className="w-16 shrink-0">Match</span>
@@ -159,14 +165,17 @@ export function DayExplorer({
           </div>
         </div>
       )}
-      {!selected && (
+      {!selected && !playing && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[12px] text-muted-foreground">Click anywhere on the chart to see what the battery did in that quarter-hour, and why. Previous and Next step through the current filter.</p>
           {stepper}
         </div>
       )}
+      {playing && (
+        <p className="text-[12px] text-muted-foreground">Playing the day. The battery follows state of charge. Click a quarter-hour to stop.</p>
+      )}
       <Lane intervals={intervals} weather={weather} timeZone={timeZone} matchSet={filter === "all" ? null : matchSet} />
-      {selected && !decision && (
+      {selected && !playing && !decision && (
         <aside className="appear rounded-[8px] border border-border bg-muted/50 px-4 py-3" aria-live="polite">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <p className="label">{points.find((p) => p.ts === selected)?.label}</p>
@@ -176,7 +185,7 @@ export function DayExplorer({
           <p className="mt-1 text-[12px] text-muted-foreground">No trade decision was logged in this quarter-hour.</p>
         </aside>
       )}
-      {decision && (
+      {decision && !playing && (
         <aside className="card appear p-5" aria-live="polite">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>

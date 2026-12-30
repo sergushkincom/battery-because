@@ -44,7 +44,7 @@ The owner hands the battery to an algorithm and gets a revenue number back. The 
 | Portfolio | `/` | Period revenue, versus plan, versus the market benchmark, and a one-line reason on each figure. Asset table with a named state, a compact vs-plan delta, search, and sortable columns. |
 | Assets | `/assets` | The same assets as a searchable, filterable grid, with footer totals. |
 | Markets | `/markets` | Day-ahead and intraday prices, plus capacity prices, for one country on the 15-minute clock. |
-| Asset day | `/assets/[id]` | What the battery did on one day: revenue calendar, 15-minute dispatch with All / Charge / Discharge / Disagreement filters, state of charge, reserves, availability, weather, and the day story. Previous and Next step through the current filter. |
+| Asset day | `/assets/[id]` | What the battery did on one day: revenue calendar, a volumetric battery whose liquid follows state of charge, Play the day, 15-minute dispatch with All / Charge / Discharge / Disagreement filters, reserves, availability, weather, and the day story. Previous and Next step through the current filter. |
 | Why | `/assets/[id]/why` | Why revenue changed. A bridge that builds left to right, each bar tied to its driver, and plain-language sentences. Suggested questions only; there is no free chat. |
 | Control | `/assets/[id]/control` | Autonomy matrix, pending approvals, a maintenance window with its forecast impact, and time-boxed overrides. |
 | Audit log | `/log` and `/assets/[id]/log` | Chronological trace, filterable, exportable as CSV. |
@@ -140,6 +140,7 @@ Done:
 - Asset day dispatch: All / Charge / Discharge / Disagreement sits above the 24-hour chart. A filter keeps matching 15-minute bars and dims the rest. Disagreement is a quarter-hour whose settled action (charge, discharge, or hold) differed from the morning forecast. Previous and Next on the decision card step through the matching quarter-hours. Arrow keys do the same while focus is in the dispatch card. Reduced motion skips the dim transition.
 - Table headers, asset links, Show data and the footer links have a tap area of at least 24px. They look the same.
 - Every screen has its own page title, such as "Assets · Because" or "Lechfeld 1: Why revenue changed · Because". The portfolio keeps the product title.
+- Asset day: a large battery shows state of charge as liquid. Play the day steps through the quarter-hours and the liquid follows the charge, with a short slosh when the level moves. Clicking the chart, or Previous and Next, sets the same quarter-hour. Reduced motion keeps the fill and drops the slosh.
 
 The live demo is [https://because.sergushkin.dev](https://because.sergushkin.dev). The previous Pages and Vercel deployments stay up for now.
 
