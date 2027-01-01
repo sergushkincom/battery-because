@@ -21,19 +21,26 @@ export function StateChip({
   tone = "plan",
   mark,
   className,
+  quiet = false,
 }: {
   children: React.ReactNode;
   tone?: keyof typeof TONE;
   /** A shaped mark beside the word. The word stays, so colour is not the only signal. */
   mark?: MotionName;
   className?: string;
+  /** Portfolio table: muted fill, colour only on the dot. */
+  quiet?: boolean;
 }) {
   return (
     <span
       className={cn(
         "motion-host inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-medium leading-none",
         !mark && "before:size-1.5 before:shrink-0 before:rounded-full before:content-['']",
-        TONE[tone],
+        quiet ? "bg-muted text-foreground" : TONE[tone],
+        quiet && tone === "above" && "before:bg-up",
+        quiet && tone === "below" && "before:bg-down",
+        quiet && tone === "needs" && "before:bg-accent",
+        quiet && (tone === "plan" || tone === "market" || tone === "idle") && "before:bg-idle",
         className,
       )}
     >

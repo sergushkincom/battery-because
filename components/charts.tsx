@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 import {
   Bar,
   CartesianGrid,
+  Cell,
   ComposedChart,
   Legend,
   Line,
@@ -220,22 +221,44 @@ export function PriceChart({ rows }: { rows: { label: string; da: number; id: nu
   );
 }
 
-export function StackedMarkets({
+export interface PlanGapPoint {
+  label: string;
+  date: string;
+  actual: number;
+  plan: number;
+  cause: boolean;
+  DA: number;
+  ID: number;
+  AFRR_CAP: number;
+  AFRR_ENERGY: number;
+  FCR: number;
+  IMBALANCE: number;
+}
+
+export function PlanGapChart({
   rows,
+  causeLabel,
 }: {
-  rows: { label: string; DA: number; ID: number; AFRR_CAP: number; AFRR_ENERGY: number; FCR: number; IMBALANCE: number }[];
+  rows: PlanGapPoint[];
+  causeLabel: string | null;
 }) {
+  const aria = causeLabel
+    ? causeLabel === "Availability"
+      ? "Revenue against plan. Grey is revenue. Orange marks the days availability is the reason the window sits under plan."
+      : `Revenue against plan. Grey is revenue. ${causeLabel} is the reason this window sits under plan.`
+    : "Revenue against plan. Grey is revenue. The window is not under plan.";
   return (
     <div>
-      <div className="h-[240px] w-full" role="img" aria-label="Revenue by market">
+      <div className="h-[240px] w-full" role="img" aria-label={aria}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="var(--border)" vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
+            <XAxis dataKey="label" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} interval={rows.length > 16 ? Math.ceil(rows.length / 8) - 1 : 0} />
             <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} width={48} tickFormatter={compactEuro} axisLine={false} tickLine={false} />
             <Tooltip
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
+                const row = payload[0]?.payload as PlanGapPoint | undefined;
                 return (
                   <div className="rounded-[6px] border border-border bg-card px-3 py-2 text-[12px] shadow-[var(--shadow-pop)]">
                     <p className="font-medium">{label}</p>
@@ -244,23 +267,43 @@ export function StackedMarkets({
                         {item.name}: {formatEUR(Number(item.value) * 100, "en-GB", 0)}
                       </p>
                     ))}
+                    {row?.cause && causeLabel ? <p className="mt-1 text-needs">{causeLabel} is the reason</p> : null}
                   </div>
                 );
               }}
             />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="DA" name="Day-ahead" stackId="m" fill="var(--series-da)" />
-            <Bar dataKey="ID" name="Intraday" stackId="m" fill="var(--series-id)" />
-            <Bar dataKey="AFRR_CAP" name="aFRR capacity" stackId="m" fill="var(--series-cap)" />
-            <Bar dataKey="AFRR_ENERGY" name="aFRR energy" stackId="m" fill="var(--discharge)" />
-            <Bar dataKey="FCR" name="FCR" stackId="m" fill="var(--series-fcr)" />
-            <Bar dataKey="IMBALANCE" name="Imbalance" stackId="m" fill="var(--price-down)" />
+            <Legend
+              content={() => (
+                <ul className="mt-1 flex flex-wrap gap-3 text-[12px] text-muted-foreground">
+                  <li className="inline-flex items-center gap-1.5">
+                    <span className="legend-swatch" style={{ background: "var(--idle)" }} />
+                    Revenue
+                  </li>
+                  <li className="inline-flex items-center gap-1.5">
+                    <span className="legend-line" />
+                    Plan
+                  </li>
+                  {causeLabel === "Availability" ? (
+                    <li className="inline-flex items-center gap-1.5">
+                      <span className="legend-swatch" style={{ background: "var(--accent)" }} />
+                      {causeLabel}
+                    </li>
+                  ) : null}
+                </ul>
+              )}
+            />
+            <Bar dataKey="actual" name="Revenue" maxBarSize={28} isAnimationActive="auto">
+              {rows.map((row) => (
+                <Cell key={row.date} fill={row.cause ? "var(--accent)" : "var(--idle)"} />
+              ))}
+            </Bar>
+            <Line dataKey="plan" name="Plan" stroke="var(--muted-foreground)" strokeWidth={1.5} strokeDasharray="3 3" dot={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <ShowData
-        headers={["Day", "Day-ahead", "Intraday", "aFRR capacity", "aFRR energy", "FCR", "Imbalance"]}
-        rows={rows.map((r) => [r.label, r.DA, r.ID, r.AFRR_CAP, r.AFRR_ENERGY, r.FCR, r.IMBALANCE])}
+        headers={["Day", "Revenue", "Plan", "Day-ahead", "Intraday", "aFRR capacity", "aFRR energy", "FCR", "Imbalance"]}
+        rows={rows.map((r) => [r.label, r.actual, r.plan, r.DA, r.ID, r.AFRR_CAP, r.AFRR_ENERGY, r.FCR, r.IMBALANCE])}
       />
     </div>
   );

@@ -10,7 +10,6 @@ import { ariaSort, filtersActive, visibleAssetRows, type AriaSort, type SortDir 
 import { formatEUR, formatNumber, formatPlanVariance, type Locale } from "@/lib/format";
 import { PLAN_LABEL, POSITION_LABEL } from "@/lib/labels";
 import type { MarketPosition, PlanState } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 export interface AssetRow {
   id: string;
@@ -158,10 +157,7 @@ export function AssetTable({ rows, locale }: { rows: AssetRow[]; locale: Locale 
                       <span className="flex flex-col justify-center leading-none">
                         <span>{formatEUR(row.revenueCents, locale, 0)}</span>
                         <span
-                          className={cn(
-                            "mt-0.5 text-[12px] tabular-nums",
-                            delta > 0 ? "text-up" : delta < 0 ? "text-down" : "text-muted-foreground",
-                          )}
+                          className="mt-0.5 text-[12px] tabular-nums text-muted-foreground"
                         >
                           <span className="sr-only">vs plan </span>
                           {formatPlanVariance(delta)}
@@ -170,7 +166,7 @@ export function AssetTable({ rows, locale }: { rows: AssetRow[]; locale: Locale 
                     )}
                   </td>
                   <td>
-                    <StateChip tone={toneForPlan(row.state)} mark={markForPlan(row.state)}>
+                    <StateChip quiet tone={toneForPlan(row.state)} mark={markForPlan(row.state)}>
                       {PLAN_LABEL[row.state]}
                     </StateChip>
                   </td>
@@ -178,7 +174,9 @@ export function AssetTable({ rows, locale }: { rows: AssetRow[]; locale: Locale 
                     {row.state === "not_live" ? (
                       <span className="text-muted-foreground">—</span>
                     ) : (
-                      <StateChip tone={toneForPosition(row.position)}>{POSITION_LABEL[row.position]}</StateChip>
+                      <StateChip quiet tone={toneForPosition(row.position)}>
+                        {POSITION_LABEL[row.position]}
+                      </StateChip>
                     )}
                   </td>
                   <td className="num">{row.state === "not_live" ? "—" : `${Math.round(row.availability)}%`}</td>

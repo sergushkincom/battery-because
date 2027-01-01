@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { useId, useLayoutEffect, useRef, useState, type FocusEvent } from "react";
 import { createPortal } from "react-dom";
-import type { MadeFact } from "@/lib/provenance";
+import type { MadeFact, MadeKind } from "@/lib/provenance";
 import { cn } from "@/lib/utils";
 
 /**
- * A small "AI" mark that opens an explainability popover.
+ * A source label that opens an explainability popover.
  *
  * The interaction follows the AI label in carbon-design-system/carbon
- * (Apache-2.0): the letters AI, and a click or keyboard focus opens the
- * callout. Escape dismisses it. This file does not copy that source.
- * The mark uses the Volt tokens: solid electric violet, 6px radius,
- * an opaque surface, no gradient.
+ * (Apache-2.0): a click or keyboard focus opens the callout. Escape dismisses
+ * it. This file does not copy that source. The visible text names where the
+ * number comes from, instead of a purple AI stamp.
  *
  * The callout is portaled so it can sit beside a number inside a paragraph
  * without nesting a heading there.
@@ -21,6 +20,13 @@ import { cn } from "@/lib/utils";
  * Pattern reference, Apache License 2.0, Copyright IBM Corp. 2016, 2026:
  * https://github.com/carbon-design-system/carbon/blob/main/packages/react/src/components/AILabel/index.tsx
  */
+
+const SOURCE_WORD: Record<MadeKind, string> = {
+  plan: "from plan",
+  forecast: "from forecast",
+  bid: "from bid",
+  benchmark: "from hindsight",
+};
 
 const TABBABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
@@ -180,11 +186,11 @@ export function AiMark({ fact, className }: { fact: MadeFact; className?: string
       <button
         ref={buttonRef}
         type="button"
-        className="ai-mark-button relative inline-flex h-4 shrink-0 items-center justify-center rounded-[6px] bg-primary px-1 font-sans text-[10px] font-semibold leading-none tracking-[0.04em] text-primary-foreground hover:bg-primary-hover"
+        className="ai-mark-button relative inline-flex h-6 shrink-0 items-center justify-center rounded-[6px] px-1 font-sans text-[12px] font-medium leading-none text-muted-foreground underline decoration-border-strong underline-offset-2 hover:text-foreground"
         aria-expanded={open}
         aria-controls={open ? dialogId : undefined}
         aria-haspopup="dialog"
-        aria-label={`AI. How this ${fact.spoken}, ${fact.amount}, was made`}
+        aria-label={`${SOURCE_WORD[fact.kind]}. How this ${fact.spoken}, ${fact.amount}, was made`}
         data-made={fact.kind}
         onPointerDown={() => {
           pointer.current = true;
@@ -201,7 +207,7 @@ export function AiMark({ fact, className }: { fact: MadeFact; className?: string
           setOpen((value) => !value);
         }}
       >
-        AI
+        {SOURCE_WORD[fact.kind]}
       </button>
       {dialog && typeof document !== "undefined" ? createPortal(dialog, document.body) : null}
     </span>
