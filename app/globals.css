@@ -344,11 +344,11 @@ body {
     text-underline-offset: 3px;
   }
 
-  /* AI mark: 16px stamp, 24px hit target. The popover is placed before it is shown. */
+  /* Source label: words instead of an AI stamp. 24px hit target. The popover is placed before it is shown. */
   .ai-mark-button::after {
     content: "";
     position: absolute;
-    inset: -4px;
+    inset: -4px -2px;
   }
   .ai-mark-pop {
     visibility: hidden;
@@ -726,6 +726,70 @@ body {
   }
   .kpi-cell:nth-child(n + 3) {
     border-top-width: 1px;
+  }
+}
+
+/* Portfolio metric strip: four figures in one card. */
+.metric-strip .kpi-cell:nth-child(n + 2) {
+  border-left: 1px solid var(--border);
+}
+@media (max-width: 1279px) {
+  .metric-strip .kpi-cell:nth-child(2n) {
+    border-left: 1px solid var(--border);
+  }
+  .metric-strip .kpi-cell:nth-child(2n + 1) {
+    border-left-width: 0;
+  }
+  .metric-strip .kpi-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.decision-panel.is-open {
+  border-left: 3px solid var(--accent);
+}
+
+.cause-mark {
+  position: relative;
+  display: inline;
+  background: transparent;
+  color: inherit;
+  padding: 0 1px 1px;
+}
+.cause-mark-text {
+  position: relative;
+  z-index: 1;
+}
+.cause-mark-stroke {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 8px;
+  overflow: visible;
+  pointer-events: none;
+}
+.cause-mark-stroke path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cause-mark-stroke path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: cause-mark-draw 420ms var(--ease-out) both;
+  }
+}
+@keyframes cause-mark-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 

@@ -14,13 +14,15 @@ type Props = {
   id: string;
   label: string;
   meta: string;
-  reason: string;
+  reason: ReactNode;
   tone?: Tone;
   locale: Locale;
   /** A machine-made figure that sits with this card, such as the plan the gap is measured against. */
   source?: ReactNode;
   /** Layout classes from the grid, such as a column span or an order change. */
   className?: string;
+  /** Strip cells sit inside one shared card. Default is a standalone card. */
+  variant?: "card" | "strip";
 } & ({ kind: CountKind; target: number } | { kind: "static"; text: string });
 
 function easeOut(t: number): number {
@@ -28,7 +30,7 @@ function easeOut(t: number): number {
 }
 
 export function KpiCard(props: Props) {
-  const { id, label, meta, reason, tone = "flat", locale, className, source } = props;
+  const { id, label, meta, reason, tone = "flat", locale, className, source, variant = "card" } = props;
   const counting = props.kind !== "static";
   const target = props.kind === "static" ? 0 : props.target;
   const kind = props.kind;
@@ -118,7 +120,11 @@ export function KpiCard(props: Props) {
   const ticking = phase === "wait" || phase === "run";
 
   return (
-    <article ref={ref} className={cn("card flex flex-col p-3 md:p-4", className)} data-kpi={id}>
+    <article
+      ref={ref}
+      className={cn(variant === "strip" ? "kpi-cell flex flex-col p-3 md:px-4 md:py-3" : "card flex flex-col p-3 md:p-4", className)}
+      data-kpi={id}
+    >
       <h2 className="label">{label}</h2>
       <p className="num mt-1 whitespace-nowrap text-[20px] font-medium leading-6 tracking-[-0.02em] md:mt-2 md:text-[26px] md:leading-[30px]">
         <span className="inline-grid">
@@ -143,7 +149,10 @@ export function KpiCard(props: Props) {
       </p>
       {source ? <div className="mt-1 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">{source}</div> : null}
       <p
-        className="kpi-reason mt-2 border-t border-border pt-2 text-[12px] leading-[18px] text-muted-foreground md:mt-3 md:line-clamp-3 md:pt-3"
+        className={cn(
+          "kpi-reason mt-2 text-[12px] leading-[18px] text-muted-foreground",
+          variant === "strip" ? "md:mt-2" : "border-t border-border pt-2 md:mt-3 md:line-clamp-3 md:pt-3",
+        )}
         data-state={phase}
         suppressHydrationWarning
       >

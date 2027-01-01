@@ -49,7 +49,7 @@ Battery owners hand an asset to an algorithm and get a revenue figure back. A nu
 
 The pictures are the dark theme and include the footer.
 
-**Portfolio.** Period revenue, versus plan, versus a market benchmark, and a one-line reason on each figure.
+**Portfolio.** The open decision first, then one strip of revenue, versus plan, versus a market benchmark, and energy. Each figure names where it comes from. The chart is grey revenue against plan, with one colour on the cause of the miss.
 
 **Asset day.** Ninety-day revenue calendar, then the 15-minute dispatch. Scrub a quarter-hour and the tooltip states the trade, the price and the driver.
 
