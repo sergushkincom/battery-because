@@ -41,7 +41,7 @@ The owner hands the battery to an algorithm and gets a revenue number back. The 
 
 | Screen | Route | What it is for |
 |---|---|---|
-| Portfolio | `/` | Period revenue, versus plan, versus the market benchmark, and a one-line reason on each figure. Asset table with a named state, a compact vs-plan delta, search, and sortable columns. |
+| Portfolio | `/` | Dispatch board: the open decision first, then one strip of revenue, versus plan, versus the market benchmark, and energy. Each figure names where it comes from. The chart is grey revenue against plan, with one colour on the days that name the miss. Asset table with a named state, a compact vs-plan delta, search, and sortable columns. |
 | Assets | `/assets` | The same assets as a searchable, filterable grid, with footer totals. |
 | Markets | `/markets` | Day-ahead and intraday prices, plus capacity prices, for one country on the 15-minute clock. |
 | Asset day | `/assets/[id]` | What the battery did on one day: revenue calendar, a volumetric battery whose liquid follows state of charge, Play the day, 15-minute dispatch with All / Charge / Discharge / Disagreement filters, reserves, availability, weather, and the day story. Previous and Next step through the current filter. |
@@ -82,7 +82,7 @@ Dense B2B console. Not a marketing page.
 - Type scale: page title 22/28 semibold (Reports 24/32), section title 15/22 semibold, labels 12 medium muted, body 13. KPI figures 26px mono.
 - Controls: one height (32px), one border, a quiet hover and a 3px ring (`--ring-width`) on keyboard focus. The period switch is a segmented control; selects use one chevron.
 - Status chips carry a coloured dot and a word. Every text and background pair holds WCAG AA in both themes.
-- A machine-made number carries a small AI mark: the letters AI on electric violet, 6px radius, a 24px hit target. Click or keyboard focus opens an opaque popover. Metered numbers have no mark. Confidence inside the popover is a named state.
+- A machine-made number carries a short source label in words: "from plan", "from forecast", "from bid", or "from hindsight". Click or keyboard focus opens an opaque popover. Metered numbers say "settled meters" or "metered discharge" and have no popover. Confidence inside the popover is a named state.
 - Motion: 120–220ms ease-out for hover, focus, tabs and new panels. Portfolio revenue, versus plan, versus the market benchmark, and discharged energy count up once from zero when the card enters the view, then the reason line slides in. Navigation and status icons play once on hover or focus, and again when that item's status changes: on plan, below plan, needs approval, maintenance, and the sidebar. The needs-attention mark nudges once when it appears and does not loop. Reduced motion leaves the icons still and shows the finished figures. CSS first; the `motion` library only where an element moves between places (the report audience underline), under `MotionConfig reducedMotion="user"`. On an approval, Approve collapses the buttons into an "Approved by …" row: the check draws once, and the status chip washes to its new colour. Reject opens the reason with a height and opacity transition. Reduced motion shows the finished row, the drawn check, and the new chip.
 - No Geist.
 - Light theme for owners. Dark theme for operators. Both are complete.
@@ -127,13 +127,13 @@ Done:
 - Portfolio's revenue reason now explains the selected portfolio only. Before, `portfolioExplain` passed no asset scope, so Stadtwerk Elbe and Kestrel Fund I both showed the whole book's change (for example −€194,012 over 7 days instead of −€35,610 and −€158,402).
 - Approvals: one Approve button. It covers that one request, and the audit log says the standing rule stays Needs approval. Before, Approve and Approve once did the same thing.
 - Approvals: Approve collapses the buttons into "Approved by …" with a check that draws itself, and the status chip washes to Approved. Reject eases the reason open. Reduced motion snaps to the finished state.
-- Portfolio figures on a phone (under 768px): Open decisions leads at full width, then the four figures in a compact 2×2 grid (20px figures, 12px padding, every reason shown in full). The first screen shows the decision and all figures, and the chart starts right under them. From 768px up the layout is unchanged.
+- Portfolio figures on a phone (under 768px): Open decisions leads at full width, then the four figures in a compact 2×2 strip (20px figures, 12px padding, every reason shown in full). The first screen shows the decision and all figures, and the chart starts right under them.
 - A thin footer on every screen links to the README, the repository, and the author. It follows the page theme and stays under the canvas while the page scrolls.
 - Maintenance start and end, and the pause-until override, use a 24-hour clock in the asset's zone. Europe/Berlin for the German assets. The stored instant is the same wall time as before. A US browser shows 17:30, not 5:30 PM. An end that is not after the start is rejected and is not written to the audit log. Reset demo still clears it.
 - Navigation and status icons play a short motion on hover, focus, and when that status changes. The needs-attention mark nudges once when it appears. Reduced motion keeps every icon still.
 - The console is prerendered. Role, portfolio, period, locale, date, audience and the other shareable fields are applied in the browser, so a visit reads a static file.
 - Static export on Cloudflare Pages. `npm run build` writes `out/`. No server runtime. The live demo is https://because.sergushkin.dev. The previous Pages and Vercel deployments stay up for now.
-- Machine-made figures carry a small AI mark: the plan, the morning forecast, a bid's expected range, a refused bid, the maintenance-window forecast, and the hindsight benchmark. Click or keyboard focus opens how that number was made: the inputs, when the demo book produced it, a named confidence, and a link to the Why view. Settled revenue, energy, availability, and market prices have no mark. Confidence is a named state (Firm, Partial, Forward, Morning book, Open, Closed, Refused, Hindsight, Decided).
+- Machine-made figures carry a source label in words: the plan, the morning forecast, a bid's expected range, a refused bid, the maintenance-window forecast, and the hindsight benchmark. Click or keyboard focus opens how that number was made: the inputs, when the demo book produced it, a named confidence, and a link to the Why view. Settled revenue, energy, availability, and market prices have no popover. Confidence is a named state (Firm, Partial, Forward, Morning book, Open, Closed, Refused, Hindsight, Decided).
 - The asset table marks the sorted column with `aria-sort` and a chevron. Search sits with the country and state filters, and Reset filters appears in the bar and in the empty state. Live rows show a compact vs-plan delta under revenue, such as −€80k on Lechfeld 1 over the last seven days.
 - Accessibility pass (Dec 2026): keyboard focus stays visible on the search field and the report day chart; body links are underlined; control borders meet 3:1; the class theme now drives the dark contrast pairs that Tailwind `dark:` had left on the OS preference; country switches are 24px targets with `aria-current`; the phone menu exposes expanded state and closes on Escape. The author link is https://sergushkin.dev.
 - Cost guard in CI refuses middleware, proxy, `force-dynamic`, and image optimisation that is not turned off.
@@ -142,6 +142,7 @@ Done:
 - The top bar fits at every width. The role switcher used to run off the right edge at 768 to 941px, 1024 to 1131px and 1280 to 1416px. The clock now shows from 1440px and the wide search field from 1180px. On a tablet (768 to 1023px) the period and the number format sit in the sidebar.
 - Every screen has its own page title, such as "Assets · Because" or "Lechfeld 1: Why revenue changed · Because". The portfolio keeps the product title.
 - Asset day: a large battery shows state of charge as liquid. Play the day steps through the quarter-hours and the liquid follows the charge, with a short slosh when the level moves. Clicking the chart, or Previous and Next, sets the same quarter-hour. Reduced motion keeps the fill and drops the slosh.
+- Portfolio is a dispatch board. The open decision sits in its own panel with one primary action. Revenue, vs plan, vs market, and energy share one strip. The chart is grey revenue against the plan; orange marks only the days availability is the reason. When the miss is the market, the chart stays grey and the cause word is the highlight. Machine-made figures say where they come from, in words.
 
 The live demo is [https://because.sergushkin.dev](https://because.sergushkin.dev). The previous Pages and Vercel deployments stay up for now.
 
@@ -152,7 +153,7 @@ The live demo is [https://because.sergushkin.dev](https://because.sergushkin.dev
 - No real market data, no multi-user auth, no email alerts.
 - The site is a static export. There is no server to refresh the book or send mail. New data has to be computed at build time or in the browser.
 - The market benchmark is energy arbitrage with perfect hindsight, then 80%. It does not include capacity revenue, so a capacity-heavy day can sit "above market" and still miss the plan.
-- The AI mark reads the seeded book. The popover says the run is that demo book, not a live model. A future day has no settled Why bridge, so its link opens the latest settled window for the same asset.
+- The source label reads the seeded book. The popover says the run is that demo book, not a live model. A future day has no settled Why bridge, so its link opens the latest settled window for the same asset.
 
 ## Rules
 

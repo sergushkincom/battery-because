@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { AiMark } from "@/components/ai-mark";
 import { AssetTable } from "@/components/asset-table";
-import { StackedMarkets } from "@/components/charts";
+import { CauseMark } from "@/components/cause-mark";
+import { PlanGapChart } from "@/components/charts";
 import { KpiCard } from "@/components/kpi-card";
+import { MotionIcon } from "@/components/motion-icons";
 import { formatEUR, formatNumber, formatPct } from "@/lib/format";
 import { marketPosition } from "@/lib/explain";
 import { POSITION_LABEL } from "@/lib/labels";
 import { linkTo, portfolioExplain, tradingInPortfolio } from "@/lib/page-model";
 import { rollup } from "@/lib/explain";
+import { planCause, planCauseReason } from "@/lib/plan-cause";
 import { benchmarkFact, planFact, whyFor } from "@/lib/provenance";
 import type { Dataset } from "@/lib/mock/generate";
 import type { ViewQuery } from "@/lib/query";
-import { DEMO_TODAY } from "@/lib/time";
+import { DEMO_TODAY, formatStamp } from "@/lib/time";
 
 export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
   const view = portfolioExplain(ds, q);
@@ -23,10 +26,14 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
   const perMwYear = mw > 0 ? (metrics.totalCents / 100 / mw) * (365 / days) : 0;
   const vsPlan = metrics.planCents ? ((metrics.totalCents - metrics.planCents) / Math.abs(metrics.planCents)) * 100 : 0;
   const charged = view.actual.reduce((sum, row) => sum + row.chargedMwh, 0);
-  const pending = ds.approvals.filter(
+  const pendingItems = ds.approvals.filter(
     (item) => item.state === "pending" && trading.some((asset) => asset.id === item.assetId),
-  ).length;
-  const reason = view.explanation.sentences[0]?.text ?? view.explanation.headline;
+  );
+  const pending = pendingItems.length;
+  const open = pendingItems[0];
+  const openAsset = open ? ds.assets.find((asset) => asset.id === open.assetId) : undefined;
+  const cause = planCause(metrics, view.actual);
+  const causeDays = new Set(cause.days);
   const portfolio = ds.portfolios.find((item) => item.id === q.portfolio) ?? ds.portfolios[0];
   const lead = [...view.rows].filter((row) => row.trading).sort((a, b) => b.metrics.planCents - a.metrics.planCents)[0];
   const why = lead ? whyFor(q, lead.asset.id, view.window.from, view.window.to) : null;
@@ -42,6 +49,10 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
     : null;
   const series = groupByDate(view.actual).map((row) => ({
     label: row.date.slice(5),
+    date: row.date,
+    actual: row.total / 100,
+    plan: row.plan / 100,
+    cause: cause.kind === "availability" && causeDays.has(row.date),
     DA: row.DA / 100,
     ID: row.ID / 100,
     AFRR_CAP: row.AFRR_CAP / 100,
@@ -57,9 +68,10 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
     if (row.trading) current.live += 1;
     countries.set(row.asset.country, current);
   }
+  const reviewHref = openAsset ? linkTo(q, `/assets/${openAsset.id}/control`) : linkTo(q, "/ops");
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">{portfolio.ownerName}</p>
@@ -70,38 +82,75 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
         </div>
         <DataLine today={view.window.to === DEMO_TODAY} />
       </header>
-      {/* Phone: the decision waiting on a person leads at full width, the four figures sit in a 2×2 grid under it.
-          From md up the order and columns are the same as before: decisions is the last card. */}
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-5" aria-label="Portfolio figures">
-        <KpiCard
-          id="decisions"
-          className="col-span-2 md:col-span-1 md:order-last"
-          label="Open decisions"
-          kind="static"
-          text={String(pending)}
-          locale={q.locale}
-          meta={pending ? "Needs a decision" : "System running"}
-          tone={pending ? "attention" : "flat"}
-          reason={pending ? "A cycle-budget request is waiting on a person." : "Nothing is waiting on a person in this portfolio."}
-        />
+
+      <article
+        className={`decision-panel card p-4 md:p-5 ${pending ? "is-open" : ""}`}
+        data-kpi="decisions"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="label">Open decisions</h2>
+            <p className="num mt-1 text-[26px] font-medium leading-[30px] tracking-[-0.02em]">{pending}</p>
+            <p className={`motion-host mt-1 flex items-center gap-1.5 text-[12px] font-medium ${pending ? "text-needs" : "text-muted-foreground"}`}>
+              {pending ? <MotionIcon name="needs-attention" size={14} /> : null}
+              {pending ? "Needs a decision" : "System running"}
+            </p>
+          </div>
+          {pending ? (
+            <Link
+              href={reviewHref}
+              className="inline-flex h-8 items-center rounded-[6px] border border-primary bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:border-primary-hover hover:bg-primary-hover"
+            >
+              Review decision
+            </Link>
+          ) : null}
+        </div>
+        {open && openAsset ? (
+          <div className="mt-3 border-t border-border pt-3">
+            <p className="item-title">
+              {openAsset.name} · {open.action}
+            </p>
+            <p className="mt-1 text-[13px] leading-5">{open.reason}</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              Gate {formatStamp(open.deadline, openAsset.timezone)} · {openAsset.timezone}
+            </p>
+          </div>
+        ) : null}
+        <p className="kpi-reason mt-3 text-[12px] leading-[18px] text-muted-foreground" data-state="ready">
+          {pending ? "A cycle-budget request is waiting on a person." : "Nothing is waiting on a person in this portfolio."}
+        </p>
+      </article>
+
+      <section className="card metric-strip grid grid-cols-2 xl:grid-cols-4" aria-label="Portfolio figures">
         <KpiCard
           id="revenue"
+          variant="strip"
           label="Revenue"
           kind="eur"
           target={metrics.totalCents}
           locale={q.locale}
           meta={`${formatNumber(perMwYear, q.locale, 0)} €/MW/yr`}
           reason={view.explanation.headline}
+          source="settled meters"
         />
         <KpiCard
           id="plan"
+          variant="strip"
           label="Vs plan"
           kind="signed-eur"
           target={metrics.totalCents - metrics.planCents}
           locale={q.locale}
           meta={formatPct(vsPlan)}
           tone={vsPlan >= 0 ? "up" : "down"}
-          reason={reason}
+          reason={
+            cause.kind ? (
+              <>
+                <CauseMark>{cause.label}</CauseMark> is the reason this window sits under plan.
+              </>
+            ) : (
+              planCauseReason(cause)
+            )
+          }
           source={
             made ? (
               <>
@@ -119,11 +168,14 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
                   })}
                 />
               </>
-            ) : null
+            ) : (
+              "from plan"
+            )
           }
         />
         <KpiCard
           id="benchmark"
+          variant="strip"
           label="Vs market"
           kind="signed-eur"
           target={metrics.totalCents - metrics.benchmarkCents}
@@ -145,17 +197,21 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
                   })}
                 />
               </>
-            ) : null
+            ) : (
+              "from hindsight"
+            )
           }
         />
         <KpiCard
           id="energy"
+          variant="strip"
           label="Energy"
           kind="mwh"
           target={metrics.dischargedMwh}
           locale={q.locale}
           meta={`${formatNumber(charged, q.locale, 0)} MWh charged`}
           reason={`Availability ${Math.round(metrics.availabilityPct)}% · ${metrics.cycles.toFixed(1)} cycles on average.`}
+          source="metered discharge"
         />
       </section>
       {/* Parser-blocking, so the first paint is already zero when motion is allowed. */}
@@ -166,9 +222,21 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
       />
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)]">
         <article className="card p-5">
-          <h2 className="section-title">Revenue by market</h2>
-          <p className="mb-3 text-[12px] text-muted-foreground">Euros per day. Imbalance can sit below zero.</p>
-          <StackedMarkets rows={series} />
+          <h2 className="section-title">Revenue against plan</h2>
+          <p className="mb-3 text-[12px] text-muted-foreground">
+            {cause.kind === "availability" ? (
+              <>
+                Grey is revenue. Orange marks the days <CauseMark>availability</CauseMark> is the reason this window sits under plan.
+              </>
+            ) : cause.kind === "market" ? (
+              <>
+                Grey is revenue. <CauseMark>Market</CauseMark> is the reason this window sits under plan.
+              </>
+            ) : (
+              "Grey is revenue. The dashed line is the plan. This window is not under plan."
+            )}
+          </p>
+          <PlanGapChart rows={series} causeLabel={cause.kind ? cause.label : null} />
         </article>
         <article className="card p-5">
           <h2 className="section-title">By country</h2>
@@ -232,9 +300,14 @@ function attentionFor(ds: Dataset, assetId: string, state: string): string {
 }
 
 function groupByDate(rows: ReturnType<typeof portfolioExplain>["actual"]) {
-  const map = new Map<string, { date: string; DA: number; ID: number; AFRR_CAP: number; AFRR_ENERGY: number; FCR: number; IMBALANCE: number }>();
+  const map = new Map<
+    string,
+    { date: string; total: number; plan: number; DA: number; ID: number; AFRR_CAP: number; AFRR_ENERGY: number; FCR: number; IMBALANCE: number }
+  >();
   for (const row of rows) {
-    const current = map.get(row.date) ?? { date: row.date, DA: 0, ID: 0, AFRR_CAP: 0, AFRR_ENERGY: 0, FCR: 0, IMBALANCE: 0 };
+    const current = map.get(row.date) ?? { date: row.date, total: 0, plan: 0, DA: 0, ID: 0, AFRR_CAP: 0, AFRR_ENERGY: 0, FCR: 0, IMBALANCE: 0 };
+    current.total += row.totalCents;
+    current.plan += row.budgetCents;
     current.DA += row.byMarketCents.DA;
     current.ID += row.byMarketCents.ID;
     current.AFRR_CAP += row.byMarketCents.AFRR_CAP;
