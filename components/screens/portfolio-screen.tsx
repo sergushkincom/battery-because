@@ -3,7 +3,6 @@ import { AiMark } from "@/components/ai-mark";
 import { AssetTable } from "@/components/asset-table";
 import { StackedMarkets } from "@/components/charts";
 import { KpiCard } from "@/components/kpi-card";
-import { StateChip } from "@/components/state-chip";
 import { formatEUR, formatNumber, formatPct } from "@/lib/format";
 import { marketPosition } from "@/lib/explain";
 import { POSITION_LABEL } from "@/lib/labels";
@@ -213,9 +212,6 @@ export function PortfolioScreen({ ds, q }: { ds: Dataset; q: ViewQuery }) {
         />
       </section>
       <NotifyNote role={q.role} />
-      <span className="sr-only">
-        <StateChip>Portfolio</StateChip>
-      </span>
     </div>
   );
 }

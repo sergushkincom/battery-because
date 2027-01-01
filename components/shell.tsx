@@ -347,7 +347,11 @@ function ThemeButton() {
       onClick={() => {
         const next = !document.documentElement.classList.contains("dark");
         document.documentElement.classList.toggle("dark", next);
-        localStorage.setItem("because-theme", next ? "dark" : "light");
+        try {
+          localStorage.setItem("because-theme", next ? "dark" : "light");
+        } catch {
+          /* storage is blocked: the theme lasts until the page closes */
+        }
       }}
     >
       {dark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}

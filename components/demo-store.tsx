@@ -102,7 +102,11 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(KEY, JSON.stringify(overlay));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(overlay));
+    } catch {
+      /* storage is blocked or full: the edits last until the page closes */
+    }
   }, [overlay, ready]);
 
   useEffect(() => {
@@ -132,7 +136,11 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       armed,
       ready,
       reset: () => {
-        localStorage.removeItem(KEY);
+        try {
+          localStorage.removeItem(KEY);
+        } catch {
+          /* storage is blocked: there is nothing saved to remove */
+        }
         setOverlay(EMPTY);
         setActed({});
       },
