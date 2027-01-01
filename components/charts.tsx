@@ -491,7 +491,6 @@ export function RevenueHeatmap({
             <a
               key={cell.date}
               href={cell.href}
-              aria-label={`${cell.label}, ${cell.bucket}, ${formatEUR(cell.cents)}`}
               aria-current={on ? "date" : undefined}
               className={cn(
                 "num flex h-8 items-center justify-center rounded-[4px] text-[11px] transition-[box-shadow,transform] duration-150 hover:ring-2 hover:ring-foreground/25",
@@ -500,8 +499,10 @@ export function RevenueHeatmap({
                 first && "font-medium",
               )}
             >
-              <span className="sr-only">{cell.bucket}</span>
-              {first ? `${MONTH_SHORT[Number(cell.date.slice(5, 7)) - 1]} ${Number(cell.date.slice(8))}` : Number(cell.date.slice(8))}
+              <span aria-hidden="true">
+                {first ? `${MONTH_SHORT[Number(cell.date.slice(5, 7)) - 1]} ${Number(cell.date.slice(8))}` : Number(cell.date.slice(8))}
+              </span>
+              <span className="sr-only">{`${cell.label}, ${cell.bucket}, ${formatEUR(cell.cents)}`}</span>
             </a>
           );
         })}
