@@ -69,11 +69,10 @@ export function CommandMenu({ items }: { items: CommandItem[] }) {
         type="button"
         onClick={open}
         className="flex h-8 min-w-0 items-center gap-2 rounded-[6px] border border-border-strong bg-muted px-2 text-muted-foreground transition-colors hover:text-foreground min-[1180px]:w-56 min-[1180px]:px-3 2xl:w-72"
-        aria-label="Search pages, assets, reports"
         aria-keyshortcuts="Meta+K Control+K"
       >
         <Search size={16} aria-hidden="true" />
-        <span className="hidden truncate min-[1180px]:inline">Search pages, assets, reports</span>
+        <span className="sr-only truncate min-[1180px]:not-sr-only">Search pages, assets, reports</span>
         <kbd suppressHydrationWarning aria-hidden="true" className="num ml-auto hidden whitespace-nowrap rounded-[4px] border border-border-strong px-1 text-[11px] leading-4 min-[1180px]:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
       <dialog
